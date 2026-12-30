@@ -129,6 +129,10 @@ table.grid td{background:#fff;vertical-align:middle;cursor:cell}
 table.grid td .cv{padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.25;min-height:1em}
 table.grid td .cv.wrap{white-space:normal;word-break:break-word}
 table.grid td .cv.spill{overflow:visible;width:max-content;position:relative;z-index:2}
+/* Accounting: simbol mata uang rata kiri, angka rata kanan (seperti Excel) */
+.acctVal{display:flex;justify-content:space-between;gap:14px;width:100%}
+.acctVal .acctSym{flex:0 0 auto;text-align:left}
+.acctVal .acctAmt{flex:0 1 auto;margin-left:auto;text-align:right;white-space:nowrap}
 table.grid td.sel{background:var(--sel)}
 table.grid td.active{box-shadow:inset 0 0 0 2px var(--accent);z-index:4}
 table.grid td.trace{box-shadow:inset 0 0 0 2px #2b579a;background:rgba(43,87,154,.12)}
@@ -500,6 +504,22 @@ const NUM_FORMATS=[
   ["dd/mm/yyyy","Tanggal"],["dd mmm yyyy","Tanggal panjang"],["yyyy-mm-dd","Tanggal ISO"],
   ["hh:mm","Waktu"],["hh:mm:ss","Waktu detik"],["dd/mm/yyyy hh:mm","Tanggal & waktu"],["0.00E+00","Ilmiah"],["@","Teks"]
 ];
+/* Format Accounting ("Acct" internal, atau kode Excel hasil impor seperti _("Rp"* #,##0_)):
+   simbolnya dipisah dari angka supaya bisa rata kiri sementara angka rata kanan.
+   Currency ("Rp #,##0") tidak lewat sini — Rp tetap menempel angka. */
+function acctInfo(fmt){
+  if(fmt==="Acct")return{sym:"Rp",dec:0};
+  if(typeof fmt!=="string"||!fmt.includes("*"))return null;
+  const m=/"([^"]+)"\s*\*/.exec(fmt)||/([^\s_()";]+)\s*\*/.exec(fmt);
+  if(!m||m[1]==="-")return null;
+  const dm=/\.([0#]+)/.exec(fmt.split(";")[0]);
+  return{sym:m[1].trim(),dec:dm?Math.min(dm[1].length,4):0};
+}
+function acctHTML(v,fmt){
+  const a=acctInfo(fmt);
+  if(!a||typeof v!=="number")return null;
+  return `<span class="acctVal"><span class="acctSym">${esc(a.sym)}</span><span class="acctAmt">${esc(fmtNumID(v,a.dec))}</span></span>`;
+}
 function formatValue(v,fmt){
   if(v===null||v===undefined||v==="")return "";
   if(isErr(v))return v;
@@ -508,6 +528,8 @@ function formatValue(v,fmt){
   if(typeof v==="string")return v;
   if(typeof v!=="number")return String(v);
   fmt=fmt||"General";
+  const acct=acctInfo(fmt);
+  if(acct)return acct.sym+"\u00a0"+fmtNumID(v,acct.dec);
   const decOf=p=>(p.split(".")[1]||"").replace(/[^0]/g,"").length;
   switch(fmt){
     case "General":return fmtGeneral(v);
@@ -519,7 +541,6 @@ function formatValue(v,fmt){
     case "0%":return fmtNumID(v*100,0,false)+"%";
     case "0.00%":return fmtNumID(v*100,2,false)+"%";
     case "0.00E+00":return v.toExponential(2).replace(".",",");
-    case "Acct":return "Rp\u00a0\u00a0"+fmtNumID(v,0)+(v<0?"":"\u00a0");
     case "# ?/?":{const sign=v<0?"-":"";const a=Math.abs(v);const whole=Math.floor(a);let num=Math.round((a-whole)*16),den=16;
       while(num>0&&num%2===0){num/=2;den/=2}
       if(num===0)return sign+whole;
@@ -1638,7 +1659,7 @@ function renderGrid(){
             content=`<span class="chip" data-chip="${r},${c}">▦ ${esc(txt)}</span>`;
           }else if(isErr(val)){
             content=`<span class="errVal">${esc(txt)}</span>`;
-          }else content=esc(txt);
+          }else content=acctHTML(val,fmt)||esc(txt);
         }
         const s=(cell&&cell.s)||{};
         const align=alignOf(cell,val);
@@ -2658,6 +2679,7 @@ function numberFormatCategory(fmt){
   if(!fmt||fmt==="General")return"General";
   const hit=NUMBER_CATEGORIES.find(([,code])=>code===fmt);
   if(hit)return hit[0];
+  if(acctInfo(fmt))return"Accounting";
   if(fmt.startsWith("Rp"))return"Currency";
   if(fmt.includes("%"))return"Percentage";
   if(fmt.includes("yyyy"))return fmt.includes("mmmm")?"Long Date":"Short Date";
@@ -6467,7 +6489,7 @@ function saveWorkbook(format="xlsx",target=null){
           else ws[ref]={t:"s",v:String(v)};
         }
         if(cell.s&&cell.s.numFmt&&cell.s.numFmt!=="General")
-          ws[ref].z=cell.s.numFmt==="Acct"?'Rp #,##0':cell.s.numFmt;
+          ws[ref].z=cell.s.numFmt==="Acct"?'_("Rp"* #,##0_);_("Rp"* (#,##0);_("Rp"* "-"??_);_(@_)':cell.s.numFmt;
         if(cell.link)ws[ref].l={Target:cell.link};
       }
     });
@@ -6714,7 +6736,7 @@ function sheetPrintHTML(sheet,forPreview=false){
       if(s.color)style+=`color:${s.color};`;
       if(s.size)style+=`font-size:${s.size}pt;`;
       style+=`text-align:${alignOf(cell,v)};`;
-      tr+=`<td ${merge?`colspan="${merge.c2-merge.c1+1}" rowspan="${merge.r2-merge.r1+1}"`:""} style="${style}">${esc(formatValue(v,s.numFmt))}</td>`;
+      tr+=`<td ${merge?`colspan="${merge.c2-merge.c1+1}" rowspan="${merge.r2-merge.r1+1}"`:""} style="${style}">${acctHTML(v,s.numFmt)||esc(formatValue(v,s.numFmt))}</td>`;
     }
     return tr+"</tr>";
   };
