@@ -77,7 +77,9 @@ input,select,textarea{font:inherit;color:inherit}
 .rtab.file{background:var(--accent);color:#fff;font-weight:700;border-radius:0;padding-left:20px;padding-right:20px}
 .rtab.file:hover{background:var(--accent-dark)}
 #ribbon{background:#fff;border-top:1px solid var(--line);display:flex;align-items:stretch;gap:0;padding:4px 6px 2px;min-height:92px;overflow-x:auto;scrollbar-width:thin}
-.rgroup{display:flex;flex-direction:column;padding:0 4px;border-right:1px solid var(--line-soft);flex:0 0 auto}
+.rgroup{display:flex;flex-direction:column;padding:0 4px;border-right:1px solid var(--line-soft);flex:0 0 auto;position:relative}
+.groupLauncher{position:absolute;right:1px;bottom:0;width:17px;height:17px;display:grid;place-items:center;color:var(--muted);border-radius:3px;font-size:11px;line-height:1;z-index:2}
+.groupLauncher:hover{background:var(--accent-softer);color:var(--accent-dark)}
 .rgroup:last-child{border-right:0}
 .rgroup-body{display:flex;align-items:flex-start;gap:2px;flex:1}
 .rgroup-label{text-align:center;font-size:11px;color:var(--muted);padding:1px 0 2px;white-space:nowrap}
@@ -144,6 +146,9 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
 .chip a{color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .errVal{color:var(--danger);font-weight:700}
 #fillHandle{position:absolute;width:9px;height:9px;background:var(--accent);border:1.5px solid #fff;z-index:40;cursor:crosshair;display:none}
+/* Garis batas Print Area seperti Excel: putus-putus gelap mengelilingi rentang */
+#printAreaLayer{position:absolute;left:0;top:0;right:0;bottom:0;z-index:12;pointer-events:none}
+.printAreaBox{position:absolute;border:1.5px dashed #404040;pointer-events:none}
 #cellEditor{position:absolute;z-index:50;border:2px solid var(--accent);background:#fff;padding:1px 5px;font:inherit;box-shadow:var(--shadow-sm);display:none;resize:none;overflow:hidden;line-height:1.25}
 #validArrow{position:absolute;z-index:45;width:20px;height:20px;background:#fff;border:1px solid var(--line);border-radius:3px;display:none;place-items:center;font-size:10px;color:var(--muted);box-shadow:var(--shadow-sm)}
 #fnSuggest{position:absolute;z-index:60;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:5px;min-width:250px;max-height:240px;overflow:auto;display:none}
@@ -209,7 +214,7 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
 .listItem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 9px;border-radius:6px;border:1px solid var(--line-soft);margin-bottom:6px;background:#fff}
 .listItem:hover{background:var(--accent-softer)}
 .listItem .grow{flex:1;min-width:0}
-.listItem .sub{font-size:12px;color:var(--muted)}
+.listItem .sub{display:block;font-size:12px;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:7px 14px;font-size:14px;min-height:36px}
 .btn:hover{background:var(--accent-softer)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -340,17 +345,66 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
 .infoTable td{padding:8px 12px;border-bottom:1px solid var(--line-soft)}
 .infoTable td:first-child{color:var(--muted);width:210px}
 
+/* ---------- Dialog Page Setup (seperti Excel) ---------- */
+#modal.pageSetup{width:min(600px,96vw)}
+.psTabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:2px 0 14px;flex-wrap:wrap}
+.psTab{padding:6px 16px;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;font-size:14px;min-height:34px;position:relative;top:1px;background:#f7f7f7}
+.psTab:hover{background:var(--accent-softer)}
+.psTab.on{background:#fff;border-color:var(--line);font-weight:700;color:var(--accent-dark);box-shadow:inset 0 2px 0 var(--accent)}
+.psPanel[hidden]{display:none}
+.psGroup{border:1px solid var(--line-soft);border-radius:7px;padding:12px 16px 14px;margin:0 0 14px}
+.psGroup legend{font-size:13px;color:var(--muted);padding:0 6px}
+.psOrientRow{display:flex;gap:34px;flex-wrap:wrap}
+.psOrient{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:52px;padding:4px 6px;border-radius:6px}
+.psOrient:hover{background:var(--accent-softer)}
+.psOrient input{width:17px;height:17px;accent-color:var(--accent)}
+.psPageIcon{border:1.6px solid #595959;background:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;color:#262626;flex:0 0 auto;box-shadow:2px 2px 0 #e1dfdd}
+.psPageIcon.portrait{width:34px;height:46px;font-size:21px}
+.psPageIcon.landscape{width:46px;height:34px;font-size:19px}
+.psScaleRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:40px}
+.psScaleRow input[type=radio]{width:17px;height:17px;accent-color:var(--accent)}
+.psNum{width:74px;border:1px solid var(--line);border-radius:5px;padding:7px 8px;min-height:36px;background:#fff}
+.psNum:disabled{background:#f3f2f1;color:#a19f9d}
+.psRow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
+.psRow label{font-size:14px}
+.psRow select,.psRow input[type=text]{width:100%;border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-height:38px;background:#fff}
+.psBtnRow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line-soft);padding-top:14px;margin-top:4px}
+.psMarginWrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:22px;align-items:start}
+.psMarginGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.psMarginGrid .field{margin:0}
+.psMarginGrid input{width:100%;border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-height:36px}
+.psMarginPreview{border:1.6px solid #8a8886;background:#fff;position:relative;margin:0 auto;box-shadow:3px 3px 0 #e1dfdd}
+.psMarginPreview .inner{position:absolute;border:1px dashed #a19f9d;background:repeating-linear-gradient(0deg,#fff 0 13px,#e7f0e2 13px 14px)}
+.psMarginPreview .hfLine{position:absolute;left:0;right:0;border-top:1px dotted #c8c6c4}
+.psHFPreview{border:1px solid var(--line);border-radius:5px;background:#fdfdfd;min-height:44px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;padding:8px 14px;margin:8px 0 10px;font-size:13px;color:#444}
+.psHFPreview span:nth-child(2){text-align:center}
+.psHFPreview span:nth-child(3){text-align:right}
+.psCheckGrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+@media (max-width:600px){
+  .psRow{grid-template-columns:1fr;gap:4px}
+  .psMarginWrap{grid-template-columns:1fr}
+  .psCheckGrid{grid-template-columns:1fr}
+  .psTab{padding:6px 10px}
+}
 /* ---------- Print ---------- */
 #printArea{display:none}
+.sheetPrint{position:relative}
+.printSheet>.sheetPrint,#prPreview .sheetPrint{min-height:inherit}
+.printFooter{position:absolute;left:0;right:0;bottom:0}
+.sheetPrint table{border-collapse:collapse;table-layout:fixed}
+.sheetPrint td,.sheetPrint th{border:1px solid #bbb;padding:3px 6px;font-size:11pt;vertical-align:middle;overflow:hidden}
+.sheetPrint th{background:#eee;font-weight:400;text-align:center}
+.sheetPrint .noBorder td{border-color:transparent}
+.sheetPrint.printBW{filter:grayscale(1)}
+.sheetPrint.printBW td{background:#fff!important;color:#000!important}
+.printHF{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:10pt;color:#555;padding:4px 0;min-height:1.2em}
+.printHF span:nth-child(2){text-align:center}
+.printHF span:nth-child(3){text-align:right}
+.printCommentNote{display:block;font-size:9pt;color:#605e5c;font-style:italic}
 @media print{
   body{overflow:visible;background:#fff}
   #app,#menu,#modalWrap,#toast,#fileOverlay{display:none!important}
   #printArea{display:block}
-  #printArea table{border-collapse:collapse;width:100%}
-  #printArea td,#printArea th{border:1px solid #bbb;padding:3px 6px;font-size:11pt;vertical-align:middle}
-  #printArea th{background:#eee;font-weight:400}
-  #printArea .noBorder td{border-color:transparent}
-  .printHF{display:flex;justify-content:space-between;font-size:10pt;color:#555;padding:4px 0}
 }
 @media (max-width:760px){
   .appname,#autosaveStatus,#btnExplore,#btnHistory,#tbPrint,.autosaveCtl .as-lbl{display:none}
@@ -412,6 +466,7 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
   <div id="gridScroll" tabindex="0" aria-label="Kisi lembar kerja">
     <div id="gridWrap">
       <table class="grid" id="gridTable"></table>
+      <div id="printAreaLayer" aria-hidden="true"></div>
       <div id="fillHandle" title="Seret untuk mengisi"></div>
       <button id="validArrow" title="Pilih dari daftar" aria-label="Pilih dari daftar">▾</button>
       <textarea id="cellEditor" rows="1" aria-label="Editor sel"></textarea>
@@ -699,7 +754,14 @@ function newSheet(name){
   return{id:uid(),name:name||("Sheet"+(sheetSeq++)),cells:{},colW:{},rowH:{},merges:[],freeze:{r:0,c:0},
     filters:null,filterHidden:[],hiddenRows:[],hiddenCols:[],validations:[],cond:[],objects:[],tables:[],groups:[],
     rows:80,cols:26,sel:{r:0,c:0,r2:0,c2:0},tabColor:null,protected:false,bg:null,pageBreaks:[],ink:[],
-    print:{orientation:"portrait",paper:"A4",margins:"normal",fit:false,fitWidth:0,fitHeight:0,scale:100,gridlines:false,headings:false,area:null,titles:null,header:"",footer:""},
+    print:{orientation:"portrait",paper:"A4",margins:"normal",
+      marginValues:{top:1.91,bottom:1.91,left:1.78,right:1.78,header:0.76,footer:0.76},
+      centerHorizontally:false,centerVertically:false,
+      scalingMode:"adjust",fit:false,fitWidth:1,fitHeight:1,scale:100,
+      printQuality:"",firstPageNumber:"Auto",
+      gridlines:false,headings:false,blackWhite:false,draftQuality:false,comments:"none",pageOrder:"downThenOver",
+      area:null,titles:null,titlesCols:null,header:"",footer:"",
+      headerSections:{left:"",center:"",right:""},footerSections:{left:"",center:"",right:""}},
     view:{gridlines:true,headings:true,pageLayout:false,pageBreakPreview:false,ruler:false},split:null,hidden:false};
 }
 function newWorkbook(name,sheets){
@@ -860,25 +922,56 @@ function parseFormula(src){
   return ast;
 }
 let evalCtx=null;
+/* Cache hasil formula antar-render/pindah sel: dibersihkan tiap data berubah
+   (markDirty/undo/F9), jadi pindah sel tidak menghitung ulang seluruh lembar.
+   Fungsi volatil (TODAY/NOW/RAND) menonaktifkan cache sampai perubahan berikutnya. */
+const calcCache=new Map();
+let calcCacheVolatile=false;
+const astCache=new Map();
+function invalidateCalc(){calcCache.clear();calcCacheVolatile=false}
+function parseFormulaCached(text){
+  let ast=astCache.get(text);
+  if(!ast){
+    if(astCache.size>600)astCache.clear();
+    ast=parseFormula(text);
+    astCache.set(text,ast);
+  }
+  return ast;
+}
 function evalCellValue(w,sheet,r,c){
   const key=sheet.id+"!"+r+","+c;
   if(evalCtx.memo.has(key))return evalCtx.memo.get(key);
+  if(!calcCacheVolatile&&calcCache.has(key)){
+    const cached=calcCache.get(key);
+    evalCtx.memo.set(key,cached);
+    return cached;
+  }
   if(evalCtx.stack.has(key))return ERR.circ;
   const cell=getCell(sheet,r,c);
   let v=null;
+  const volatileBefore=evalCtx.volatileSeen;
   if(cell&&cell.v){
     if(cell.v.startsWith("=")){
+      if(/\b(TODAY|NOW|RAND|RANDBETWEEN)\s*\(/i.test(cell.v)){
+        evalCtx.volatileSeen++;
+        calcCacheVolatile=true;
+        calcCache.clear();
+      }
       evalCtx.stack.add(key);
-      try{v=evalNode(parseFormula(cell.v.slice(1)),w,sheet)}catch(e){v=ERR.val}
+      try{v=evalNode(parseFormulaCached(cell.v.slice(1)),w,sheet)}catch(e){v=ERR.val}
       evalCtx.stack.delete(key);
     }else v=cellStoredVal(cell);
   }
   evalCtx.memo.set(key,v);
+  if(cell&&cell.v&&!calcCacheVolatile&&evalCtx.volatileSeen===volatileBefore){
+    if(calcCache.size>30000)calcCache.clear();
+    calcCache.set(key,v);
+  }
   return v;
 }
 function withEvalCtx(fn){
   if(evalCtx)return fn();
-  evalCtx={memo:new Map(),stack:new Set()};
+  evalCtx={memo:new Map(),stack:new Set(),volatileSeen:0};
   try{return fn()}finally{evalCtx=null}
 }
 function cellValue(w,sheet,r,c){return withEvalCtx(()=>evalCellValue(w,sheet,r,c))}
@@ -1241,6 +1334,7 @@ function pushUndo(){
   redoMap.set(w.id,[]);
 }
 function restoreSnapshot(json){
+  invalidateCalc();
   const idx=S.activeWb;const data=JSON.parse(json);
   data.dirty=true;data.unsaved=true;S.wbs[idx]=data;
   renderAll();scheduleAutosave();
@@ -1258,6 +1352,7 @@ function doRedo(){
   restoreSnapshot(st.pop());
 }
 function markDirty(){
+  invalidateCalc();
   const w=wb();if(!w)return;
   w.dirty=true;w.unsaved=true;w.pristine=false;w.modified=Date.now();
   updateSaveStatus();renderWbTabs();scheduleAutosave();
@@ -1410,6 +1505,7 @@ function normalizeSavedWb(w,savedAt,seenIds){
     if(!Array.isArray(sheet.merges))sheet.merges=[];
     if(!Array.isArray(sheet.objects))sheet.objects=[];
     if(!sheet.sel)sheet.sel={r:0,c:0,r2:0,c2:0};
+    ensurePrint(sheet);
     return sheet;
   });
   w.activeSheet=clamp(w.activeSheet||0,0,w.sheets.length-1);
@@ -1483,6 +1579,7 @@ function openModal(title,bodyHTML,buttons=[],opts={}){
   $("#modalTitle").textContent=title;
   $("#modalBody").innerHTML=bodyHTML;
   modal.classList.toggle("wide",!!opts.wide);
+  modal.classList.toggle("pageSetup",opts.className==="pageSetup");
   const foot=$("#modalFoot");foot.innerHTML="";
   const close=()=>{wrap.classList.remove("open");if(modalCleanup){modalCleanup();modalCleanup=null}};
   for(const btn of buttons){
@@ -1675,6 +1772,7 @@ function renderGrid(){
   });
   html+="</tbody>";
   table.innerHTML=html;
+  cacheGridDom(sheet,rows,cols,table);
   table.classList.toggle("noGridlines",!sheet.view.gridlines);
   table.classList.toggle("noHeadings",!sheet.view.headings);
   scroll.classList.toggle("pageLayout",!!sheet.view.pageLayout);
@@ -1690,8 +1788,43 @@ function renderGrid(){
   scroll.style.backgroundSize=sheet.bgImage?"cover":"";
   positionFillHandle();
   positionValidArrow();
+  renderPrintAreaOutline(sheet,table);
   renderInk();
   renderObjects();
+}
+/* Peta elemen sel hasil render terakhir: pindah sel cukup mengubah kelas
+   seleksi pada sel lama/baru, tanpa menggambar ulang seluruh grid. */
+let gridDom=null;
+let gridRenderQueued=false;
+function scheduleRenderGrid(){
+  if(gridRenderQueued)return;
+  gridRenderQueued=true;
+  requestAnimationFrame(()=>{gridRenderQueued=false;renderGrid()});
+}
+function cacheGridDom(sheet,rows,cols,table){
+  const cells=new Map();
+  table.querySelectorAll("td[data-r]").forEach(td=>cells.set(td.dataset.r+","+td.dataset.c,td));
+  gridDom={sheetId:sheet.id,rows,cols,cells,
+    colHeads:[...table.querySelectorAll("th[data-col]")],
+    rowHeads:[...table.querySelectorAll("th[data-rowhead]")],
+    corner:table.querySelector("th[data-corner]")};
+}
+/* Garis putus-putus Print Area di atas kisi, seperti Excel. Tetap terlihat
+   setelah seleksi berpindah; hilang hanya saat Clear Print Area. */
+function renderPrintAreaOutline(sheet,table){
+  const layer=$("#printAreaLayer");
+  if(!layer)return;
+  const areas=parsePrintAreas(ensurePrint(sheet).area);
+  if(!areas.length){layer.innerHTML="";return}
+  const headH=sheet.view.headings?COLHEAD_H:0;
+  const visRowH=r=>(sheet.hiddenRows.includes(r)||sheet.filterHidden.includes(r))?0:rowH(sheet,r);
+  const sumVis=(r1,r2)=>{let s=0;for(let r=r1;r<=r2;r++)s+=visRowH(r);return s};
+  layer.innerHTML=areas.map(rg=>{
+    const x=table.offsetLeft+ROWHEAD_W+sumColW(sheet,0,rg.c1-1);
+    const y=table.offsetTop+headH+sumVis(0,rg.r1-1);
+    const w=sumColW(sheet,rg.c1,rg.c2),h=sumVis(rg.r1,rg.r2);
+    return `<div class="printAreaBox" style="left:${x-1}px;top:${y-1}px;width:${w+2}px;height:${h+2}px"></div>`;
+  }).join("");
 }
 function sumColW(sheet,c1,c2){let s=0;for(let c=c1;c<=c2;c++)s+=colW(sheet,c);return s}
 function sumRowH(sheet,r1,r2){let s=0;for(let r=r1;r<=r2;r++)s+=rowH(sheet,r);return s}
@@ -1974,21 +2107,74 @@ async function editObject(obj){
 function setSel(r,c,r2,c2,scroll=true){
   const sheet=sh();
   r=clamp(r,0,9999);c=clamp(c,0,701);
-  sheet.rows=Math.max(sheet.rows,r+20);sheet.cols=Math.max(sheet.cols,c+4);
-  sheet.sel={r,c,r2:r2===undefined?r:r2,c2:c2===undefined?c:c2};
+  r2=r2===undefined?r:clamp(r2,0,9999);
+  c2=c2===undefined?c:clamp(c2,0,701);
+  const prev=sheet.sel;
+  const prevNorm={r1:Math.min(prev.r,prev.r2),c1:Math.min(prev.c,prev.c2),
+    r2:Math.max(prev.r,prev.r2),c2:Math.max(prev.c,prev.c2)};
+  sheet.rows=Math.max(sheet.rows,Math.max(r,r2)+20);
+  sheet.cols=Math.max(sheet.cols,Math.max(c,c2)+4);
+  sheet.sel={r,c,r2,c2};
+  const hadTrace=S.trace.size>0;
   S.trace.clear();
-  renderGrid();renderFormulaBar();renderStatus();syncRibbon();
+  /* Jalur cepat: grid yang sudah tergambar cukup diperbarui kelas
+     seleksinya. Render penuh hanya bila target di luar area tergambar
+     (mis. lompat jauh) atau lembar berganti. */
+  const fast=gridDom&&gridDom.sheetId===sheet.id&&
+    Math.max(r,r2)<gridDom.rows&&Math.max(c,c2)<gridDom.cols;
+  if(fast)updateSelectionDom(prevNorm,hadTrace);
+  else renderGrid();
+  renderFormulaBar();renderStatus();syncRibbon();
   if(S.fnPick)S.fnPick();
   if(scroll)scrollToCell(r,c);
 }
+function updateSelectionDom(prevNorm,hadTrace){
+  const sheet=sh(),a=sel(),sn=selNorm();
+  if(hadTrace)$$("#gridTable td.trace").forEach(td=>td.classList.remove("trace"));
+  const paint=(rg,on)=>{
+    const r1=Math.max(0,rg.r1),r2=Math.min(gridDom.rows-1,rg.r2);
+    const c1=Math.max(0,rg.c1),c2=Math.min(gridDom.cols-1,rg.c2);
+    for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){
+      const td=gridDom.cells.get(r+","+c);
+      if(!td)continue;
+      if(on){
+        const isActive=r===a.r&&c===a.c;
+        td.classList.toggle("active",isActive);
+        td.classList.toggle("sel",!isActive);
+      }else{
+        td.classList.remove("sel","active");
+      }
+    }
+  };
+  paint(prevNorm,false);
+  paint(sn,true);
+  for(let c=Math.max(0,prevNorm.c1);c<=Math.min(gridDom.cols-1,prevNorm.c2);c++)
+    if(gridDom.colHeads[c])gridDom.colHeads[c].classList.remove("hl");
+  for(let c=sn.c1;c<=Math.min(gridDom.cols-1,sn.c2);c++)
+    if(gridDom.colHeads[c])gridDom.colHeads[c].classList.add("hl");
+  for(let r=Math.max(0,prevNorm.r1);r<=Math.min(gridDom.rows-1,prevNorm.r2);r++)
+    if(gridDom.rowHeads[r])gridDom.rowHeads[r].classList.remove("hl");
+  for(let r=sn.r1;r<=Math.min(gridDom.rows-1,sn.r2);r++)
+    if(gridDom.rowHeads[r])gridDom.rowHeads[r].classList.add("hl");
+  if(gridDom.corner)
+    gridDom.corner.classList.toggle("hl",
+      sn.r1===0&&sn.c1===0&&sn.r2>=gridDom.rows-1&&sn.c2>=gridDom.cols-1);
+  if(!S.selectedObj)$$("#objLayer .fobj.selected").forEach(o=>o.classList.remove("selected"));
+  positionFillHandle();
+  positionValidArrow();
+}
+/* Metrik area gulir di-cache: membaca clientWidth/scrollTop setelah DOM
+   berubah memaksa reflow tabel besar di setiap pindah sel. */
+let scrollMetrics=null,scrollPos={l:0,t:0};
 function scrollToCell(r,c){
   const sc=$("#gridScroll"),rect=cellRect(r,c);
-  const viewL=sc.scrollLeft+ROWHEAD_W,viewT=sc.scrollTop+COLHEAD_H;
-  const viewR=sc.scrollLeft+sc.clientWidth,viewB=sc.scrollTop+sc.clientHeight;
-  if(rect.x<viewL)sc.scrollLeft=rect.x-ROWHEAD_W-2;
-  else if(rect.x+rect.w>viewR)sc.scrollLeft=rect.x+rect.w-sc.clientWidth+8;
-  if(rect.y<viewT)sc.scrollTop=rect.y-COLHEAD_H-2;
-  else if(rect.y+rect.h>viewB)sc.scrollTop=rect.y+rect.h-sc.clientHeight+8;
+  if(!scrollMetrics)scrollMetrics={w:sc.clientWidth,h:sc.clientHeight};
+  const viewL=scrollPos.l+ROWHEAD_W,viewT=scrollPos.t+COLHEAD_H;
+  const viewR=scrollPos.l+scrollMetrics.w,viewB=scrollPos.t+scrollMetrics.h;
+  if(rect.x<viewL){scrollPos.l=Math.max(0,rect.x-ROWHEAD_W-2);sc.scrollLeft=scrollPos.l}
+  else if(rect.x+rect.w>viewR){scrollPos.l=rect.x+rect.w-scrollMetrics.w+8;sc.scrollLeft=scrollPos.l}
+  if(rect.y<viewT){scrollPos.t=Math.max(0,rect.y-COLHEAD_H-2);sc.scrollTop=scrollPos.t}
+  else if(rect.y+rect.h>viewB){scrollPos.t=rect.y+rect.h-scrollMetrics.h+8;sc.scrollTop=scrollPos.t}
 }
 function renderFormulaBar(){
   const a=sel(),sn=selNorm(),cell=getCell(sh(),a.r,a.c);
@@ -1998,17 +2184,40 @@ function renderFormulaBar(){
   const fi=$("#formulaInput");
   if(document.activeElement!==fi)fi.value=cell?cell.v||"":"";
 }
-function renderStatus(){
+let statusTimer=null;
+function renderStatus(deferred=false){
   const sheet=sh(),sn=selNorm();
+  const cells=(sn.r2-sn.r1+1)*(sn.c2-sn.c1+1);
+  /* Rentang sangat besar: tampilkan jumlah sel dulu, statistik dihitung
+     sesaat setelah gerakan berhenti agar seret/panah tidak tersendat. */
+  if(cells>4000&&!deferred){
+    clearTimeout(statusTimer);
+    statusTimer=setTimeout(()=>renderStatus(true),140);
+    const modeTxt=S.mode==="view"?"Mode lihat":(sheet.protected?"Lembar terkunci":"Siap");
+    $("#statusStats").innerHTML=modeTxt+` • ${cells} sel dipilih`;
+    $("#zoomRange").value=wb().zoom;
+    $("#zoomPct").textContent=wb().zoom+"%";
+    return;
+  }
   let count=0,sum=0,numCount=0;
   withEvalCtx(()=>{
-    for(let r=sn.r1;r<=sn.r2;r++)for(let c=sn.c1;c<=sn.c2;c++){
-      const v=cellValue(wb(),sheet,r,c);
+    const tally=v=>{
       if(v!==null&&v!==undefined&&v!=="")count++;
       if(typeof v==="number"){sum+=v;numCount++}
+    };
+    const entries=Object.keys(sheet.cells);
+    if(cells>entries.length){
+      /* Lembar jarang: cukup periksa sel terisi di dalam rentang. */
+      for(const k of entries){
+        const a=parseAddr(k);
+        if(a&&a.r>=sn.r1&&a.r<=sn.r2&&a.c>=sn.c1&&a.c<=sn.c2)
+          tally(cellValue(wb(),sheet,a.r,a.c));
+      }
+    }else{
+      for(let r=sn.r1;r<=sn.r2;r++)for(let c=sn.c1;c<=sn.c2;c++)
+        tally(cellValue(wb(),sheet,r,c));
     }
   });
-  const cells=(sn.r2-sn.r1+1)*(sn.c2-sn.c1+1);
   let txt=S.mode==="view"?"Mode lihat":(sheet.protected?"Lembar terkunci":"Siap");
   if(cells>1)txt+=` • ${cells} sel dipilih`;
   if(count)txt+=` • Hitung: <b>${count}</b>`;
@@ -2075,8 +2284,8 @@ function endEdit(commit=true,move=null){
   if(commit){
     const cell=getCell(sh(),r,c);
     if((cell?cell.v||"":"")!==raw)ok=commitCellValue(r,c,raw);
-    else{renderGrid();renderFormulaBar()}
-  }else{renderGrid();renderFormulaBar()}
+    else{positionFillHandle();renderFormulaBar()}
+  }else{positionFillHandle();renderFormulaBar()}
   $("#gridScroll").focus({preventScroll:true});
   if(move&&ok){
     const a=sel();
@@ -2593,6 +2802,15 @@ function rGroup(label,...children){
   g.append(body,el("div","rgroup-label",esc(label)));
   return g;
 }
+/* Grup dengan peluncur dialog di sudut kanan bawah, seperti Excel. */
+function rGroupLauncher(label,launcherFn,launcherTitle,...children){
+  const g=rGroup(label,...children);
+  const b=el("button","groupLauncher","↘");
+  b.type="button";b.title=launcherTitle;b.setAttribute("aria-label",launcherTitle);
+  b.onclick=launcherFn;
+  g.appendChild(b);
+  return g;
+}
 function rCol(...children){const c=el("div","rcol");children.forEach(x=>c.appendChild(x));return c}
 function rRow(...children){const c=el("div","rrow");children.forEach(x=>c.appendChild(x));return c}
 function colorBtn(kind,label){
@@ -2636,6 +2854,8 @@ function renderRibbonTabs(){
   }
 }
 function renderRibbon(){
+  syncRibbon._editBtns=null;
+  scrollMetrics=null;
   renderRibbonTabs();
   const ribbon=$("#ribbon");ribbon.innerHTML="";
   const builders={Home:ribbonHome,Insert:ribbonInsert,Draw:ribbonDraw,"Page Layout":ribbonPageLayout,
@@ -2657,7 +2877,8 @@ function syncRibbon(){
   tog("alignCenter",alignOf(cell,cellValue(wb(),sh(),sel().r,sel().c))==="center");
   tog("alignRight",alignOf(cell,cellValue(wb(),sh(),sel().r,sel().c))==="right");
   const viewOnly=S.mode==="view";
-  $$("#ribbon [data-edit]").forEach(b=>{b.disabled=viewOnly});
+  if(!syncRibbon._editBtns)syncRibbon._editBtns=$$("#ribbon [data-edit]");
+  syncRibbon._editBtns.forEach(b=>{b.disabled=viewOnly});
   $("#modeView").classList.toggle("on",S.mode==="view");
   $("#modeEdit").classList.toggle("on",S.mode==="edit");
 }
@@ -2888,15 +3109,21 @@ function ribbonInsert(ribbon){
   );
 }
 function ribbonPageLayout(ribbon){
-  const p=sh().print,v=sh().view;
+  const p=ensurePrint(sh()),v=sh().view;
   const fitSel=(key,label)=>{
     const wrap=el("div","rrow");
     wrap.appendChild(el("span","","<span style='width:44px;text-align:right;font-size:13px'>"+label+":</span>"));
     const selEl=el("select","rselect");selEl.style.width="104px";selEl.title=label+" halaman";
+    const shown=p.scalingMode==="fit"?(p[key]||0):0;
     [[0,"Automatic"],[1,"1 page"],[2,"2 pages"],[3,"3 pages"]].forEach(([val,lab])=>{
-      const o=el("option","",lab);o.value=val;if((p[key]||0)===val)o.selected=true;selEl.appendChild(o);
+      const o=el("option","",lab);o.value=val;if(shown===val)o.selected=true;selEl.appendChild(o);
     });
-    selEl.onchange=()=>setPrint({[key]:+selEl.value,fit:+selEl.value>0||p.fit});
+    selEl.onchange=()=>{
+      const val=+selEl.value;
+      const other=key==="fitWidth"?p.fitHeight:p.fitWidth;
+      setPrint({[key]:val,fit:val>0||other>0,
+        scalingMode:(val>0||other>0)?"fit":"adjust"});
+    };
     wrap.appendChild(selEl);
     return wrap;
   };
@@ -2905,7 +3132,7 @@ function ribbonPageLayout(ribbon){
   const scaleIn=document.createElement("input");
   scaleIn.type="number";scaleIn.min=10;scaleIn.max=400;scaleIn.value=p.scale||100;
   scaleIn.className="rselect";scaleIn.style.width="64px";scaleIn.title="Skala cetak persen";
-  scaleIn.onchange=()=>setPrint({scale:clamp(+scaleIn.value||100,10,400)});
+  scaleIn.onchange=()=>setPrint({scale:clamp(+scaleIn.value||100,10,400),scalingMode:"adjust",fit:false});
   scaleWrap.append(scaleIn,el("span","","%"));
   const optCol=(title,viewKey,printKey)=>{
     const c=rCol(el("span","","<b style='font-size:13px'>"+title+"</b>"));
@@ -2930,21 +3157,24 @@ function ribbonPageLayout(ribbon){
         btnSm("spark","Effects",()=>toast("Efek tema: bayangan objek "+(wb().effects?"dimatikan":"dinyalakan"),2200)||mutate(()=>{wb().effects=!wb().effects})),
       ),
     ),
-    rGroup("Page Setup",
+    rGroupLauncher("Page Setup",()=>pageSetupDialog("page"),"Page Setup — pengaturan halaman",
       btnBig("margin","Margins",(e,b)=>menuAt(b,[
         {label:"Normal",check:p.margins==="normal",action:()=>setPrint({margins:"normal"})},
         {label:"Wide",check:p.margins==="wide",action:()=>setPrint({margins:"wide"})},
         {label:"Narrow",check:p.margins==="narrow",action:()=>setPrint({margins:"narrow"})},
+        {sep:true},
+        {label:"Custom Margins…",action:()=>pageSetupDialog("margins")},
       ])),
       btnBig("orient","Orientation",(e,b)=>menuAt(b,[
         {label:"Portrait",check:p.orientation==="portrait",action:()=>setPrint({orientation:"portrait"})},
         {label:"Landscape",check:p.orientation==="landscape",action:()=>setPrint({orientation:"landscape"})},
       ])),
-      btnBig("page","Size",(e,b)=>menuAt(b,["A4","A3","A5","Letter","Legal"].map(sz=>({
-        label:sz,check:p.paper===sz,action:()=>setPrint({paper:sz})})))) ,
+      btnBig("page","Size",(e,b)=>menuAt(b,PAPERS.map(pp=>({
+        label:pp.label,check:p.paper===pp.id,action:()=>setPrint({paper:pp.id})})))) ,
       btnBig("grid","Print Area",(e,b)=>menuAt(b,[
-        {label:"Set Print Area (dari pilihan)",action:()=>{const sn=selNorm();setPrint({area:rangeStr(sn.r1,sn.c1,sn.r2,sn.c2)});toast("Area cetak: "+sh().print.area)}},
-        {label:"Clear Print Area",action:()=>setPrint({area:null})},
+        ...(p.area?[{head:"Area cetak: "+p.area}]:[]),
+        {label:"Set Print Area (dari pilihan)",action:()=>{const sn=selNorm();setPrint({area:rangeStr(sn.r1,sn.c1,sn.r2,sn.c2)});toast("Area cetak: "+sh().print.area+" — garis putus-putus menandai batasnya")}},
+        {label:"Clear Print Area",disabled:!p.area,action:()=>{setPrint({area:null});toast("Area cetak dihapus")}},
       ])),
       btnBig("split","Breaks",(e,b)=>menuAt(b,[
         {label:"Insert Page Break",action:()=>togglePageBreak(true)},
@@ -2958,10 +3188,10 @@ function ribbonPageLayout(ribbon){
       ]),{title:"Pilih gambar untuk latar lembar kerja"}),
       btnBig("page","Print Titles",()=>printTitlesDialog()),
     ),
-    rGroup("Scale to Fit",
+    rGroupLauncher("Scale to Fit",()=>pageSetupDialog("page"),"Page Setup — skala cetak",
       rCol(fitSel("fitWidth","Width"),fitSel("fitHeight","Height"),scaleWrap),
     ),
-    rGroup("Sheet Options",
+    rGroupLauncher("Sheet Options",()=>pageSetupDialog("sheet"),"Page Setup — opsi lembar",
       optCol("Gridlines","gridlines","gridlines"),
       optCol("Headings","headings","headings"),
     ),
@@ -3046,8 +3276,8 @@ function ribbonFormulas(ribbon){
         {label:"Manual",check:S.calcManual,action:()=>{S.calcManual=true;toast("Perhitungan manual — Calculate Now / F9 untuk menghitung ulang")}},
       ])),
       rCol(
-        btnSm("redo","Calculate Now",()=>{renderGrid();toast("Semua lembar dihitung ulang")},{edit:false}),
-        btnSm("grid","Calculate Sheet",()=>{renderGrid();toast("Lembar "+sh().name+" dihitung ulang")},{edit:false}),
+        btnSm("redo","Calculate Now",()=>{invalidateCalc();renderGrid();toast("Semua lembar dihitung ulang")},{edit:false}),
+        btnSm("grid","Calculate Sheet",()=>{invalidateCalc();renderGrid();toast("Lembar "+sh().name+" dihitung ulang")},{edit:false}),
       ),
     ),
   );
@@ -3248,7 +3478,7 @@ function setMode(m){
 }
 function setZoom(z){
   wb().zoom=clamp(Math.round(z),50,200);
-  renderGrid();renderStatus();scheduleAutosave();
+  scheduleRenderGrid();renderStatus();scheduleAutosave();
 }
 function zoomToSelection(){
   const sn=selNorm(),sheet=sh();
@@ -3769,31 +3999,15 @@ function togglePageBreak(force){
   });
   toast("Pemisah halaman di baris "+(a.r+1));
 }
-function headerFooterDialog(){
-  const p=sh().print;
-  openModal("Header & footer cetak",`
-    <div class="field"><label>Header</label><input type="text" id="hfHeader" value="${esc(p.header||"")}">
-    <div class="hint">Kode: &amp;P nomor halaman, &amp;N total halaman, &amp;D tanggal, &amp;F nama buku kerja, &amp;A nama lembar.</div></div>
-    <div class="field"><label>Footer</label><input type="text" id="hfFooter" value="${esc(p.footer||"")}"></div>`,
-    [{label:"Batal"},{label:"OK",primary:true,onClick:(c,b)=>{
-      setPrint({header:fieldVal(b,"hfHeader"),footer:fieldVal(b,"hfFooter")});c();
-      toast("Header/footer disimpan — terlihat saat mencetak");
-    }}]);
-}
-function printTitlesDialog(){
-  const p=sh().print;
-  openModal("Judul cetak",`
-    <div class="field"><label>Baris yang diulang di tiap halaman</label>
-    <input type="text" id="ptRows" value="${esc(p.titles||"")}" placeholder="Contoh: 1:1 atau 1:2">
-    <div class="hint">Kosongkan untuk menonaktifkan.</div></div>`,
-    [{label:"Batal"},{label:"OK",primary:true,onClick:(c,b)=>{
-      setPrint({titles:fieldVal(b,"ptRows")||null});c();
-    }}]);
-}
-function setPrint(patch){
-  Object.assign(sh().print,patch);
-  markDirty();renderRibbon();
-  toast("Pengaturan halaman disimpan");
+function headerFooterDialog(){pageSetupDialog("headerFooter")}
+function printTitlesDialog(){pageSetupDialog("sheet")}
+function setPrint(patch,opts={}){
+  const sheet=sh(),p=ensurePrint(sheet);
+  Object.assign(p,patch);
+  if(patch.margins&&MARGIN_PRESETS[patch.margins]&&!patch.marginValues)
+    p.marginValues=clone(MARGIN_PRESETS[patch.margins]);
+  markDirty();renderRibbon();renderGrid();
+  if(!opts.silent)toast("Pengaturan halaman disimpan");
 }
 function themeFontsMenu(b){
   menuAt(b,["Calibri","Carlito","Arial","Georgia","Times New Roman","Verdana"].map(f=>({
@@ -6501,6 +6715,9 @@ function saveWorkbook(format="xlsx",target=null){
     ws["!cols"]=cols;
     if(sheet.freeze.r||sheet.freeze.c)
       ws["!freeze"]={xSplit:sheet.freeze.c,ySplit:sheet.freeze.r,topLeftCell:addr(sheet.freeze.r,sheet.freeze.c)};
+    const mv=ensurePrint(sheet).marginValues,inch=v=>Math.round(v/2.54*1000)/1000;
+    ws["!margins"]={left:inch(mv.left),right:inch(mv.right),top:inch(mv.top),
+      bottom:inch(mv.bottom),header:inch(mv.header),footer:inch(mv.footer)};
     XLSX.utils.book_append_sheet(book,ws,sheet.name.slice(0,31));
   }
   const out=XLSX.write(book,{bookType:"xlsx",type:"array"});
@@ -6591,8 +6808,32 @@ async function handleOpenFile(file){
         ws["!cols"].forEach((col,i)=>{if(col&&col.wch)sheet.colW[i]=Math.round(col.wch*7.2)});
       if(ws["!rows"])
         ws["!rows"].forEach((row,i)=>{if(row&&row.hpt)sheet.rowH[i]=Math.round(row.hpt*1.33)});
+      if(ws["!margins"]){
+        const p=ensurePrint(sheet),cm=v=>Math.round((v||0)*2.54*100)/100;
+        p.marginValues={top:cm(ws["!margins"].top),bottom:cm(ws["!margins"].bottom),
+          left:cm(ws["!margins"].left),right:cm(ws["!margins"].right),
+          header:cm(ws["!margins"].header),footer:cm(ws["!margins"].footer)};
+        const match=Object.entries(MARGIN_PRESETS).find(([,preset])=>
+          Object.keys(preset).every(k=>Math.abs(preset[k]-p.marginValues[k])<0.03));
+        p.margins=match?match[0]:"custom";
+      }
       return sheet;
     });
+    /* Print_Area / Print_Titles dari berkas Excel (defined names lokal lembar) */
+    for(const dn of(book.Workbook&&book.Workbook.Names)||[]){
+      const sheet=sheets[dn.Sheet];
+      if(!sheet||!dn.Ref)continue;
+      const parts=String(dn.Ref).split(",").map(s=>
+        s.trim().replace(/^('(?:[^']|'')+'|[A-Za-z0-9_]+)!/,"").replace(/\$/g,""));
+      const p=ensurePrint(sheet);
+      if(dn.Name==="_xlnm.Print_Area"&&parts.length)p.area=parts.join(",");
+      if(dn.Name==="_xlnm.Print_Titles"){
+        for(const part of parts){
+          if(parseTitleRows(part))p.titles=part;
+          else if(parseTitleCols(part))p.titlesCols=part;
+        }
+      }
+    }
     const w=newWorkbook(name,sheets);
     w.dirty=false;w.unsaved=false;captureSavedSnapshot(w);
     S.wbs.push(w);S.activeWb=S.wbs.length-1;
@@ -6698,98 +6939,266 @@ const TEMPLATES=[
   ["inventaris","Inventaris barang","Stok, nilai stok, dan status pesan ulang"],
 ];
 
-/* ================= Cetak ================= */
-const printSettings={copies:1,scope:"active",ignoreArea:false,pagesFrom:"",pagesTo:"",scaling:"none"};
-function printRangeFor(sheet){
-  if(printSettings.scope==="selection"&&sheet===sh()){
-    const sn=selNorm();return sn;
-  }
-  if(sheet.print.area&&!printSettings.ignoreArea){
-    const rg=parseRangeStr(sheet.print.area);
-    if(rg)return rg;
-  }
-  return usedRange(sheet);
+/* ================= Cetak & Page Setup ================= */
+const PAPERS=[
+  {id:"A4",label:"A4 210 x 297 mm",w:210,h:297},
+  {id:"A3",label:"A3 297 x 420 mm",w:297,h:420},
+  {id:"A5",label:"A5 148 x 210 mm",w:148,h:210},
+  {id:"Letter",label:"Letter 216 x 279 mm",w:216,h:279},
+  {id:"Legal",label:"Legal 216 x 356 mm",w:216,h:356},
+  {id:"F4",label:"F4 (Folio) 216 x 330 mm",w:216,h:330},
+];
+const MARGIN_PRESETS={
+  normal:{top:1.91,bottom:1.91,left:1.78,right:1.78,header:0.76,footer:0.76},
+  wide:{top:2.54,bottom:2.54,left:2.54,right:2.54,header:1.27,footer:1.27},
+  narrow:{top:1.02,bottom:1.02,left:0.64,right:0.64,header:0.51,footer:0.51},
+};
+function paperOf(p){return PAPERS.find(x=>x.id===p.paper)||PAPERS[0]}
+/* Lengkapi pengaturan halaman lembar lama (simpanan sebelum Page Setup ada)
+   dan migrasi header/footer lama ke bagian tengah. */
+function ensurePrint(sheet){
+  if(!sheet.print||typeof sheet.print!=="object")sheet.print={};
+  const p=sheet.print;
+  if(!p.orientation)p.orientation="portrait";
+  if(!p.paper)p.paper="A4";
+  if(!p.margins)p.margins="normal";
+  const preset=MARGIN_PRESETS[p.margins]||MARGIN_PRESETS.normal;
+  p.marginValues={...preset,...(p.marginValues||{})};
+  if(p.centerHorizontally===undefined)p.centerHorizontally=false;
+  if(p.centerVertically===undefined)p.centerVertically=false;
+  if(!p.scalingMode)p.scalingMode=(p.fit||p.fitWidth>0||p.fitHeight>0)?"fit":"adjust";
+  if(p.fitWidth===undefined)p.fitWidth=1;
+  if(p.fitHeight===undefined)p.fitHeight=1;
+  if(!p.scale)p.scale=100;
+  if(p.printQuality===undefined)p.printQuality="";
+  if(p.firstPageNumber===undefined||p.firstPageNumber===null||p.firstPageNumber==="")p.firstPageNumber="Auto";
+  if(p.gridlines===undefined)p.gridlines=false;
+  if(p.headings===undefined)p.headings=false;
+  if(p.blackWhite===undefined)p.blackWhite=false;
+  if(p.draftQuality===undefined)p.draftQuality=false;
+  if(!p.comments)p.comments="none";
+  if(!p.pageOrder)p.pageOrder="downThenOver";
+  if(p.area===undefined)p.area=null;
+  if(p.titles===undefined)p.titles=null;
+  if(p.titlesCols===undefined)p.titlesCols=null;
+  if(!p.headerSections)p.headerSections={left:"",center:p.header||"",right:""};
+  if(!p.footerSections)p.footerSections={left:"",center:p.footer||"",right:""};
+  for(const sec of[p.headerSections,p.footerSections])
+    for(const k of["left","center","right"])if(sec[k]===undefined)sec[k]="";
+  return p;
 }
-function sheetPrintHTML(sheet,forPreview=false){
-  const rg=printRangeFor(sheet),p=sheet.print;
-  const titles=p.titles?parseRangeStr(p.titles.replace(/^(\d+):(\d+)$/,"A$1:A$2")):null;
-  let html="";
-  const headerText=(p.header||"").replace(/&F/g,wb().name).replace(/&A/g,sheet.name)
-    .replace(/&D/g,fmtDate(new Date(),"dd/mm/yyyy")).replace(/&P/g,"1").replace(/&N/g,"1");
-  const footerText=(p.footer||"").replace(/&F/g,wb().name).replace(/&A/g,sheet.name)
-    .replace(/&D/g,fmtDate(new Date(),"dd/mm/yyyy")).replace(/&P/g,"1").replace(/&N/g,"1");
-  if(headerText)html+=`<div class="printHF"><span>${esc(headerText)}</span></div>`;
-  html+=`<table class="${p.gridlines?"":"noBorder"}">`;
-  const rowHTML=r=>{
-    let tr="<tr>";
-    if(p.headings)tr+=`<th>${r+1}</th>`;
-    for(let c=rg.c1;c<=rg.c2;c++){
-      const cell=getCell(sheet,r,c);
-      const v=cellValue(wb(),sheet,r,c);
-      const merge=mergeAt(sheet,r,c);
-      if(merge&&!(merge.r1===r&&merge.c1===c))continue;
-      const s=(cell&&cell.s)||{};
-      let style="";
-      if(s.bold)style+="font-weight:700;";
-      if(s.italic)style+="font-style:italic;";
-      if(s.bg)style+=`background:${s.bg};`;
-      if(s.color)style+=`color:${s.color};`;
-      if(s.size)style+=`font-size:${s.size}pt;`;
-      style+=`text-align:${alignOf(cell,v)};`;
-      tr+=`<td ${merge?`colspan="${merge.c2-merge.c1+1}" rowspan="${merge.r2-merge.r1+1}"`:""} style="${style}">${acctHTML(v,s.numFmt)||esc(formatValue(v,s.numFmt))}</td>`;
-    }
-    return tr+"</tr>";
-  };
-  withEvalCtx(()=>{
-    if(p.headings){
-      html+="<tr><th></th>";
-      for(let c=rg.c1;c<=rg.c2;c++)html+=`<th>${colName(c)}</th>`;
-      html+="</tr>";
-    }
-    if(titles)for(let r=titles.r1;r<=titles.r2;r++)if(r<rg.r1||r>rg.r2)html+=rowHTML(r);
-    for(let r=rg.r1;r<=rg.r2;r++){
-      if(sheet.hiddenRows.includes(r)||sheet.filterHidden.includes(r))continue;
-      if(sheet.pageBreaks.includes(r)&&r>rg.r1)
-        html+=`</table><div style="page-break-after:always"></div><table class="${p.gridlines?"":"noBorder"}">`;
-      html+=rowHTML(r);
-    }
-  });
-  html+="</table>";
-  const objs=sheet.objects.filter(o=>o.type==="chart"||o.type==="image");
-  for(const obj of objs){
-    if(obj.type==="chart")html+=`<div style="margin-top:14px;max-width:640px"><b>${esc(obj.title||"")}</b>${chartSVG(sheet,obj,640,360)}</div>`;
-    else html+=`<div style="margin-top:14px"><img src="${obj.src}" style="max-width:480px" alt="${esc(obj.title||"Gambar")}"></div>`;
+function parsePrintAreas(area){
+  if(!area)return[];
+  return String(area).split(",").map(s=>parseRangeStr(s.trim())).filter(Boolean);
+}
+function parseTitleRows(titles){
+  const m=/^\$?(\d+):\$?(\d+)$/.exec(String(titles||"").trim());
+  if(!m)return null;
+  return{r1:Math.min(+m[1],+m[2])-1,r2:Math.max(+m[1],+m[2])-1};
+}
+function parseTitleCols(titles){
+  const m=/^\$?([A-Za-z]{1,3}):\$?([A-Za-z]{1,3})$/.exec(String(titles||"").trim());
+  if(!m)return null;
+  const a=colIdx(m[1]),b=colIdx(m[2]);
+  return{c1:Math.min(a,b),c2:Math.max(a,b)};
+}
+function firstPageNum(p){
+  const n=parseInt(p.firstPageNumber,10);
+  return isNaN(n)||n<1?1:n;
+}
+const printSettings={copies:1,scope:"active",ignoreArea:false,pagesFrom:"",pagesTo:"",scaling:"none"};
+function printRangesFor(sheet){
+  if(printSettings.scope==="selection"&&sheet===sh())return[selNorm()];
+  const areas=printSettings.ignoreArea?[]:parsePrintAreas(ensurePrint(sheet).area);
+  if(areas.length)return areas;
+  return[usedRange(sheet)];
+}
+const colWPrint=(sheet,c)=>sheet.hiddenCols.includes(c)?0:(sheet.colW[c]||DEF_COL_W);
+const rowHPrint=(sheet,r)=>(sheet.hiddenRows.includes(r)||sheet.filterHidden.includes(r))?0:(sheet.rowH[r]||DEF_ROW_H);
+function printContentSize(sheet,ranges){
+  const p=ensurePrint(sheet);
+  const titleCols=parseTitleCols(p.titlesCols);
+  let w=0,h=0;
+  for(const rg of ranges){
+    let rw=p.headings?36:0;
+    if(titleCols&&titleCols.c2<rg.c1)
+      for(let c=titleCols.c1;c<=titleCols.c2;c++)rw+=colWPrint(sheet,c);
+    for(let c=rg.c1;c<=rg.c2;c++)rw+=colWPrint(sheet,c);
+    w=Math.max(w,rw);
+    if(p.headings)h+=23;
+    for(let r=rg.r1;r<=rg.r2;r++)h+=rowHPrint(sheet,r);
   }
-  if((sheet.ink||[]).length&&!wb().hideInk){
-    const z=1;
-    const pts=sheet.ink.flatMap(s=>s.points);
-    const maxX=Math.max(...pts.map(p=>p[0]),100),maxY=Math.max(...pts.map(p=>p[1]),60);
-    html+=`<svg width="${Math.min(maxX,720)}" height="${Math.min(maxY,480)}" viewBox="0 0 ${maxX} ${maxY}" style="margin-top:10px">`+
-      sheet.ink.map(s=>`<path d="${inkPathD(s.points,z)}" fill="none" stroke="${s.color==="galaxy"?"#7030a0":s.color}" stroke-width="${s.width}" stroke-opacity="${s.opacity}" stroke-linecap="round"/>`).join("")+
-      `</svg>`;
+  const hasHF=sec=>["left","center","right"].some(k=>sec[k]);
+  if(hasHF(p.headerSections))h+=24;
+  if(hasHF(p.footerSections))h+=24;
+  if(!p.draftQuality)
+    for(const o of sheet.objects)
+      if(o.type==="chart"||o.type==="image")h+=Math.min(o.h||260,360)+34;
+  return{w:Math.max(w,1),h:Math.max(h,1)};
+}
+function pageAvailPx(p){
+  const paper=paperOf(p),land=p.orientation==="landscape";
+  const pw=(land?paper.h:paper.w)*96/25.4,ph=(land?paper.w:paper.h)*96/25.4;
+  const m=p.marginValues,cm=96/2.54;
+  return{w:Math.max(60,pw-(m.left+m.right)*cm),h:Math.max(60,ph-(m.top+m.bottom)*cm),pw,ph};
+}
+function printScaleFor(sheet,ranges){
+  const p=ensurePrint(sheet);
+  let fitW=null,fitH=null;
+  if(printSettings.scaling==="fitPage"){fitW=1;fitH=1}
+  else if(printSettings.scaling==="fitCols"){fitW=1;fitH=0}
+  else if(printSettings.scaling==="fitRows"){fitW=0;fitH=1}
+  else if(p.scalingMode==="fit"){fitW=p.fitWidth||0;fitH=p.fitHeight||0}
+  if(fitW===null||(!fitW&&!fitH))return clamp((p.scale||100)/100,0.1,4);
+  const avail=pageAvailPx(p),size=printContentSize(sheet,ranges);
+  const sx=fitW?avail.w*fitW/size.w:Infinity;
+  const sy=fitH?avail.h*fitH/size.h:Infinity;
+  return clamp(Math.min(sx,sy,1),0.1,1);
+}
+function estimatePrintPages(sheet,ranges,scale){
+  const avail=pageAvailPx(ensurePrint(sheet)),size=printContentSize(sheet,ranges);
+  const px=Math.max(1,Math.ceil(size.w*scale/avail.w-0.001));
+  const py=Math.max(1,Math.ceil(size.h*scale/avail.h-0.001));
+  return px*py;
+}
+function hfText(text,sheet,page,total){
+  return String(text||"").replace(/&&/g,"\u0001")
+    .replace(/&P/g,String(page)).replace(/&N/g,String(total))
+    .replace(/&D/g,fmtDate(new Date(),"dd/mm/yyyy"))
+    .replace(/&T/g,fmtDate(new Date(),"hh:mm"))
+    .replace(/&F/g,wb().name).replace(/&A/g,sheet.name)
+    .replace(/&Z/g,"").replace(/\u0001/g,"&");
+}
+function renderHF(sections,sheet,page,total,isFooter=false){
+  if(!["left","center","right"].some(k=>sections[k]))return"";
+  return `<div class="printHF${isFooter?" printFooter":""}"><span>${esc(hfText(sections.left,sheet,page,total))}</span>`+
+    `<span>${esc(hfText(sections.center,sheet,page,total))}</span>`+
+    `<span>${esc(hfText(sections.right,sheet,page,total))}</span></div>`;
+}
+function sheetPrintHTML(sheet,opts={}){
+  const p=ensurePrint(sheet);
+  const ranges=opts.ranges||printRangesFor(sheet);
+  const page=opts.page||firstPageNum(p),total=opts.total||1;
+  const titleRows=parseTitleRows(p.titles),titleCols=parseTitleCols(p.titlesCols);
+  const hasFooter=["left","center","right"].some(k=>p.footerSections[k]);
+  let html=`<div class="sheetPrint${p.blackWhite?" printBW":""}"${hasFooter?' style="padding-bottom:26px"':""}>`;
+  html+=renderHF(p.headerSections,sheet,page,total);
+  const gridCls=(p.gridlines&&!p.draftQuality)?"":"noBorder";
+  for(const rg of ranges){
+    const colsList=[];
+    if(titleCols&&titleCols.c2<rg.c1)
+      for(let c=titleCols.c1;c<=titleCols.c2;c++)colsList.push(c);
+    for(let c=rg.c1;c<=rg.c2;c++)colsList.push(c);
+    const colgroup="<colgroup>"+(p.headings?'<col style="width:27pt">':"")+
+      colsList.map(c=>`<col style="width:${(colWPrint(sheet,c)*0.75).toFixed(1)}pt">`).join("")+"</colgroup>";
+    const rowHTML=r=>{
+      let tr=`<tr style="height:${(rowHPrint(sheet,r)*0.75).toFixed(1)}pt">`;
+      if(p.headings)tr+=`<th>${r+1}</th>`;
+      for(const c of colsList){
+        const merge=mergeAt(sheet,r,c);
+        if(merge&&!(merge.r1===r&&merge.c1===c)&&c>=rg.c1)continue;
+        const cell=getCell(sheet,r,c);
+        const v=cellValue(wb(),sheet,r,c);
+        const s=(cell&&cell.s)||{};
+        let style="";
+        if(s.bold)style+="font-weight:700;";
+        if(s.italic)style+="font-style:italic;";
+        if(s.underline)style+="text-decoration:underline;";
+        if(s.bg&&!p.draftQuality)style+=`background:${s.bg};`;
+        if(s.color)style+=`color:${s.color};`;
+        if(s.size)style+=`font-size:${s.size}pt;`;
+        if(s.font)style+=`font-family:${s.font};`;
+        if(s.wrap)style+="white-space:normal;word-break:break-word;";
+        style+=`text-align:${alignOf(cell,v)};`;
+        const span=merge&&merge.r1===r&&merge.c1===c
+          ?` colspan="${merge.c2-merge.c1+1}" rowspan="${merge.r2-merge.r1+1}"`:"";
+        const note=p.comments==="displayed"&&cell&&cell.comment
+          ?`<span class="printCommentNote">${esc(cell.comment)}</span>`:"";
+        tr+=`<td${span} style="${style}">${acctHTML(v,s.numFmt)||esc(formatValue(v,s.numFmt))}${note}</td>`;
+      }
+      return tr+"</tr>";
+    };
+    html+=`<table class="${gridCls}">${colgroup}`;
+    withEvalCtx(()=>{
+      if(p.headings){
+        html+="<tr><th></th>"+colsList.map(c=>`<th>${colName(c)}</th>`).join("")+"</tr>";
+      }
+      if(titleRows)
+        for(let r=titleRows.r1;r<=titleRows.r2;r++)
+          if(r<rg.r1||r>rg.r2)html+=rowHTML(r);
+      for(let r=rg.r1;r<=rg.r2;r++){
+        if(sheet.hiddenRows.includes(r)||sheet.filterHidden.includes(r))continue;
+        if(sheet.pageBreaks.includes(r)&&r>rg.r1)
+          html+=`</table><div style="page-break-after:always"></div><table class="${gridCls}">${colgroup}`;
+        html+=rowHTML(r);
+      }
+    });
+    html+="</table>";
   }
-  if(footerText)html+=`<div class="printHF"><span>${esc(footerText)}</span></div>`;
-  return html;
+  if(p.comments==="end"){
+    const notes=[];
+    for(const rg of ranges)
+      for(let r=rg.r1;r<=rg.r2;r++)for(let c=rg.c1;c<=rg.c2;c++){
+        const cell=getCell(sheet,r,c);
+        if(cell&&cell.comment)notes.push([addr(r,c),cell.comment]);
+      }
+    if(notes.length)
+      html+=`<div style="margin-top:16px;font-size:10pt"><b>Komentar</b>`+
+        notes.map(([a,t])=>`<div>${esc(a)} — ${esc(t)}</div>`).join("")+"</div>";
+  }
+  if(!p.draftQuality){
+    const objs=sheet.objects.filter(o=>o.type==="chart"||o.type==="image");
+    for(const obj of objs){
+      if(obj.type==="chart")html+=`<div style="margin-top:14px;max-width:640px"><b>${esc(obj.title||"")}</b>${chartSVG(sheet,obj,640,360)}</div>`;
+      else html+=`<div style="margin-top:14px"><img src="${obj.src}" style="max-width:480px" alt="${esc(obj.title||"Gambar")}"></div>`;
+    }
+    if((sheet.ink||[]).length&&!wb().hideInk){
+      const pts=sheet.ink.flatMap(s=>s.points);
+      const maxX=Math.max(...pts.map(pt=>pt[0]),100),maxY=Math.max(...pts.map(pt=>pt[1]),60);
+      html+=`<svg width="${Math.min(maxX,720)}" height="${Math.min(maxY,480)}" viewBox="0 0 ${maxX} ${maxY}" style="margin-top:10px">`+
+        sheet.ink.map(s=>`<path d="${inkPathD(s.points,1)}" fill="none" stroke="${s.color==="galaxy"?"#7030a0":s.color}" stroke-width="${s.width}" stroke-opacity="${s.opacity}" stroke-linecap="round"/>`).join("")+
+        `</svg>`;
+    }
+  }
+  html+=renderHF(p.footerSections,sheet,page,total,true);
+  return html+"</div>";
 }
 function buildPrintArea(){
   const sheets=printSettings.scope==="workbook"
     ?wb().sheets.filter(s=>!s.hidden):[sh()];
-  const p=sh().print;
-  const margins={normal:"1.91cm",wide:"2.54cm",narrow:"0.64cm"}[p.margins]||"1.91cm";
+  const jobs=sheets.map(sheet=>{
+    const ranges=printRangesFor(sheet);
+    const scale=printScaleFor(sheet,ranges);
+    return{sheet,ranges,scale,pages:estimatePrintPages(sheet,ranges,scale)};
+  });
+  const totalPages=jobs.reduce((a,j)=>a+j.pages,0);
   let styleEl=document.getElementById("printPageStyle");
   if(!styleEl){styleEl=document.createElement("style");styleEl.id="printPageStyle";document.head.appendChild(styleEl)}
-  styleEl.textContent=`@media print{@page{size:${p.paper} ${p.orientation};margin:${margins}}}`;
-  let scale=1;
-  if(printSettings.scaling==="fitPage")scale=0.72;
-  else if(printSettings.scaling==="fitCols")scale=0.85;
-  else if(printSettings.scaling==="fitRows")scale=0.85;
-  else if(p.scale&&p.scale!==100)scale=p.scale/100;
-  if(p.fitWidth===1)scale=Math.min(scale,0.8);
+  const pageRule=(p,name)=>{
+    const paper=paperOf(p),land=p.orientation==="landscape";
+    const m=p.marginValues;
+    return `@page ${name}{size:${land?paper.h:paper.w}mm ${land?paper.w:paper.h}mm;`+
+      `margin:${m.top}cm ${m.right}cm ${m.bottom}cm ${m.left}cm}`;
+  };
+  styleEl.textContent="@media print{"+pageRule(ensurePrint(sh()),"")+
+    jobs.map((j,i)=>pageRule(ensurePrint(j.sheet),"sheetly"+i)+
+      `.printPage${i}{page:sheetly${i}}`).join("")+"}";
   let html="";
   for(let copy=0;copy<clamp(printSettings.copies||1,1,99);copy++){
-    sheets.forEach((sheet,i)=>{
-      if(copy>0||i>0)html+=`<div style="page-break-before:always"></div>`;
-      html+=`<div style="transform:scale(${scale});transform-origin:top left">${sheetPrintHTML(sheet)}</div>`;
+    let nextPage=null;
+    jobs.forEach((job,i)=>{
+      const p=ensurePrint(job.sheet);
+      const start=i===0||p.firstPageNumber!=="Auto"
+        ?firstPageNum(p):(nextPage||firstPageNum(p));
+      nextPage=start+job.pages;
+      const avail=pageAvailPx(p),size=printContentSize(job.sheet,job.ranges);
+      let style=`zoom:${job.scale};min-height:${Math.round(avail.h/job.scale)}px;`;
+      if(copy>0||i>0)style+="page-break-before:always;";
+      if(p.centerHorizontally)style+="width:max-content;margin-left:auto;margin-right:auto;";
+      if(p.centerVertically&&size.h*job.scale<avail.h)
+        style+=`padding-top:${Math.round((avail.h-size.h*job.scale)/2/job.scale)}px;`;
+      html+=`<div class="printSheet printPage${i}" style="${style}">`+
+        sheetPrintHTML(job.sheet,{ranges:job.ranges,page:start,total:totalPages})+"</div>";
     });
   }
   $("#printArea").innerHTML=html;
@@ -6804,41 +7213,320 @@ function exportPDF(){
   toast("Di dialog cetak, pilih tujuan “Simpan sebagai PDF”",3800);
   setTimeout(()=>window.print(),450);
 }
-function pageSetupDialog(){
-  const p=sh().print;
-  openModal("Pengaturan halaman",`
-    <div class="fieldRow">
-      <div class="field"><label>Orientasi</label><select id="psOrient">
-        <option value="portrait"${p.orientation==="portrait"?" selected":""}>Potret</option>
-        <option value="landscape"${p.orientation==="landscape"?" selected":""}>Lanskap</option></select></div>
-      <div class="field"><label>Ukuran kertas</label><select id="psPaper">
-        ${["A4","A3","A5","Letter","Legal"].map(s=>`<option${p.paper===s?" selected":""}>${s}</option>`).join("")}</select></div>
+
+/* ---------- Dialog Page Setup ---------- */
+const HF_PRESETS=[
+  ["","(none)"],["Page &P","Page 1"],["Page &P of &N","Page 1 of ?"],
+  ["&P","1"],["&F","Nama buku kerja"],["&A","Nama lembar"],["&D","Tanggal"],
+  ["&F — &A","Nama buku kerja — nama lembar"],
+];
+function hfPresetValue(sections){
+  if(sections.left||sections.right)return"__custom";
+  const hit=HF_PRESETS.find(([v])=>v===sections.center);
+  return hit?hit[0]:"__custom";
+}
+function customHeaderFooterDialog(kind,draft){
+  const sections=kind==="header"?draft.headerSections:draft.footerSections;
+  const label=kind==="header"?"Header":"Footer";
+  const {body}=openModal(label,`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      ${[["left","Left section"],["center","Center section"],["right","Right section"]].map(([k,lab])=>`
+        <div class="field"><label>${lab}</label>
+        <textarea id="hfSec_${k}" style="min-height:84px">${esc(sections[k])}</textarea></div>`).join("")}
     </div>
-    <div class="fieldRow">
-      <div class="field"><label>Margin</label><select id="psMargins">
-        <option value="normal"${p.margins==="normal"?" selected":""}>Normal (1,91 cm)</option>
-        <option value="wide"${p.margins==="wide"?" selected":""}>Lebar (2,54 cm)</option>
-        <option value="narrow"${p.margins==="narrow"?" selected":""}>Sempit (0,64 cm)</option></select></div>
-      <div class="field"><label>Skala (%)</label><input type="number" id="psScale" min="10" max="400" value="${p.scale||100}"></div>
+    <div class="btnRow" style="margin-top:2px">
+      ${[["&P","Page Number"],["&N","Number of Pages"],["&D","Date"],["&T","Time"],["&F","File Name"],["&A","Sheet Name"]]
+        .map(([code,lab])=>`<button type="button" class="btn small" data-hfcode="${code}" title="Sisipkan ${code}">${lab}</button>`).join("")}
     </div>
-    <div class="fieldRow">
-      <div class="field"><label>Pas lebar (halaman)</label><input type="number" id="psFitW" min="0" max="10" value="${p.fitWidth||0}"></div>
-      <div class="field"><label>Pas tinggi (halaman)</label><input type="number" id="psFitH" min="0" max="10" value="${p.fitHeight||0}"></div>
+    <p class="muted">Kode: &amp;P nomor halaman, &amp;N total halaman, &amp;D tanggal, &amp;T waktu, &amp;F nama buku kerja, &amp;A nama lembar.</p>`,
+    [{label:"Cancel",onClick:c=>{c();pageSetupDialog("headerFooter",draft)}},
+     {label:"OK",primary:true,onClick:(c,b)=>{
+       for(const k of["left","center","right"])
+         sections[k]=b.querySelector("#hfSec_"+k).value;
+       c();pageSetupDialog("headerFooter",draft);
+     }}],{wide:true,sticky:true});
+  let lastFocus=body.querySelector("#hfSec_center");
+  body.querySelectorAll("textarea").forEach(t=>t.addEventListener("focus",()=>lastFocus=t));
+  body.querySelectorAll("[data-hfcode]").forEach(btn=>btn.onclick=()=>{
+    const t=lastFocus,code=btn.dataset.hfcode;
+    const at=t.selectionStart??t.value.length;
+    t.value=t.value.slice(0,at)+code+t.value.slice(t.selectionEnd??at);
+    t.focus();t.setSelectionRange(at+code.length,at+code.length);
+  });
+}
+function pageSetupDialog(tab="page",draftIn=null){
+  const sheet=sh();
+  const draft=draftIn||clone(ensurePrint(sheet));
+  const m=draft.marginValues;
+  const cmVal=v=>String(v).replace(".",",");
+  const hfPreview=sec=>{
+    const page=firstPageNum(draft);
+    return `<span>${esc(hfText(sec.left,sheet,page,1))}</span><span>${esc(hfText(sec.center,sheet,page,1))}</span><span>${esc(hfText(sec.right,sheet,page,1))}</span>`;
+  };
+  const hfBlock=(kind,label,sections)=>`
+    <div class="field"><label>${label}</label>
+      <select id="psHF_${kind}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-height:38px;background:#fff">
+        ${HF_PRESETS.map(([v,lab])=>`<option value="${esc(v)}"${hfPresetValue(sections)===v?" selected":""}>${esc(lab)}</option>`).join("")}
+        <option value="__custom"${hfPresetValue(sections)==="__custom"?" selected":""}>(custom)</option>
+      </select></div>
+    <div class="psHFPreview" id="psHFPrev_${kind}">${hfPreview(sections)}</div>
+    <div style="text-align:right;margin-bottom:16px">
+      <button type="button" class="btn small" id="psHFCustom_${kind}">Custom ${label}…</button></div>`;
+  const bodyHTML=`
+  <div class="psTabs" role="tablist" aria-label="Page Setup">
+    ${[["page","Page"],["margins","Margins"],["headerFooter","Header/Footer"],["sheet","Sheet"]]
+      .map(([k,lab])=>`<button type="button" class="psTab${tab===k?" on":""}" data-pstab="${k}" role="tab" aria-selected="${tab===k}">${lab}</button>`).join("")}
+  </div>
+  <section class="psPanel" data-pspanel="page"${tab!=="page"?" hidden":""}>
+    <fieldset class="psGroup"><legend>Orientation</legend>
+      <div class="psOrientRow">
+        <label class="psOrient"><span class="psPageIcon portrait">A</span>
+          <input type="radio" name="psOrient" value="portrait"${draft.orientation==="portrait"?" checked":""}> Portrait</label>
+        <label class="psOrient"><span class="psPageIcon landscape">A</span>
+          <input type="radio" name="psOrient" value="landscape"${draft.orientation==="landscape"?" checked":""}> Landscape</label>
+      </div>
+    </fieldset>
+    <fieldset class="psGroup"><legend>Scaling</legend>
+      <div class="psScaleRow">
+        <input type="radio" name="psScaling" id="psScaleAdjust" value="adjust"${draft.scalingMode!=="fit"?" checked":""}>
+        <label for="psScaleAdjust">Adjust to:</label>
+        <input class="psNum" type="number" id="psScale" min="10" max="400" step="1" value="${draft.scale||100}">
+        <span>% normal size</span>
+      </div>
+      <div class="psScaleRow">
+        <input type="radio" name="psScaling" id="psScaleFit" value="fit"${draft.scalingMode==="fit"?" checked":""}>
+        <label for="psScaleFit">Fit to:</label>
+        <input class="psNum" type="number" id="psFitW" min="0" max="100" step="1" value="${draft.fitWidth??1}">
+        <span>page(s) wide by</span>
+        <input class="psNum" type="number" id="psFitH" min="0" max="100" step="1" value="${draft.fitHeight??1}">
+        <span>tall</span>
+      </div>
+      <div class="hint" style="color:var(--muted);font-size:12px">Fit to 0 berarti sebanyak halaman yang dibutuhkan pada arah itu.</div>
+    </fieldset>
+    <div class="psRow"><label for="psPaper">Paper size:</label>
+      <select id="psPaper">${PAPERS.map(pp=>`<option value="${pp.id}"${draft.paper===pp.id?" selected":""}>${pp.label}</option>`).join("")}</select></div>
+    <div class="psRow"><label for="psQuality">Print quality:</label>
+      <select id="psQuality">
+        ${[["","(default printer)"],["300","300 dpi"],["600","600 dpi"],["1200","1200 dpi"]]
+          .map(([v,lab])=>`<option value="${v}"${String(draft.printQuality||"")===v?" selected":""}>${lab}</option>`).join("")}
+      </select></div>
+    <div class="psRow"><label for="psFirstPage">First page number:</label>
+      <input type="text" id="psFirstPage" value="${esc(draft.firstPageNumber)}" style="width:110px" title="Auto atau nomor halaman pertama"></div>
+  </section>
+  <section class="psPanel" data-pspanel="margins"${tab!=="margins"?" hidden":""}>
+    <div class="psMarginWrap">
+      <div>
+        <div class="psMarginGrid">
+          ${[["top","Top"],["header","Header"],["left","Left"],["right","Right"],["bottom","Bottom"],["footer","Footer"]]
+            .map(([k,lab])=>`<div class="field"><label>${lab} (cm)</label>
+              <input type="text" inputmode="decimal" id="psMargin_${k}" value="${cmVal(m[k])}"></div>`).join("")}
+        </div>
+        <fieldset class="psGroup" style="margin-top:16px"><legend>Center on page</legend>
+          <label class="checkLine"><input type="checkbox" id="psCenterH"${draft.centerHorizontally?" checked":""}> Horizontally</label>
+          <label class="checkLine"><input type="checkbox" id="psCenterV"${draft.centerVertically?" checked":""}> Vertically</label>
+        </fieldset>
+      </div>
+      <div>
+        <div class="psMarginPreview" id="psMarginPreview">
+          <div class="hfLine" id="psPrevHeader"></div>
+          <div class="inner" id="psPrevInner"></div>
+          <div class="hfLine" id="psPrevFooter"></div>
+        </div>
+        <p class="muted" style="text-align:center" id="psPrevLabel"></p>
+      </div>
     </div>
-    <label class="checkLine"><input type="checkbox" id="psGrid"${p.gridlines?" checked":""}> Cetak garis kisi</label>
-    <label class="checkLine"><input type="checkbox" id="psHead"${p.headings?" checked":""}> Cetak judul baris/kolom</label>`,
-    [{label:"Batal"},{label:"OK",primary:true,onClick:(c,b)=>{
-      Object.assign(sh().print,{
-        orientation:fieldVal(b,"psOrient"),paper:fieldVal(b,"psPaper"),
-        margins:fieldVal(b,"psMargins"),scale:clamp(+fieldVal(b,"psScale")||100,10,400),
-        fitWidth:+fieldVal(b,"psFitW")||0,fitHeight:+fieldVal(b,"psFitH")||0,
-        gridlines:b.querySelector("#psGrid").checked,
-        headings:b.querySelector("#psHead").checked,
-      });
-      markDirty();c();
-      if(S.fileSection==="print")renderFileMain();
-      renderRibbon();
-    }}]);
+  </section>
+  <section class="psPanel" data-pspanel="headerFooter"${tab!=="headerFooter"?" hidden":""}>
+    ${hfBlock("header","Header",draft.headerSections)}
+    ${hfBlock("footer","Footer",draft.footerSections)}
+  </section>
+  <section class="psPanel" data-pspanel="sheet"${tab!=="sheet"?" hidden":""}>
+    <fieldset class="psGroup"><legend>Print area</legend>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="psArea" value="${esc(draft.area||"")}" placeholder="Contoh: A1:C10 — kosongkan untuk seluruh data"
+          style="flex:1;min-width:0;border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-height:38px">
+        <button type="button" class="btn small" id="psAreaFromSel">Dari pilihan</button>
+      </div>
+      <div class="hint" style="color:var(--muted);font-size:12px;margin-top:4px">Beberapa area dipisah koma, contoh A1:C10,E1:F10. Batasnya tampil sebagai garis putus-putus di kisi.</div>
+    </fieldset>
+    <fieldset class="psGroup"><legend>Print titles</legend>
+      <div class="psRow"><label for="psTitlesRows">Rows to repeat at top:</label>
+        <input type="text" id="psTitlesRows" value="${esc(draft.titles||"")}" placeholder="Contoh: $1:$1"></div>
+      <div class="psRow" style="margin-bottom:0"><label for="psTitlesCols">Columns to repeat at left:</label>
+        <input type="text" id="psTitlesCols" value="${esc(draft.titlesCols||"")}" placeholder="Contoh: $A:$A"></div>
+    </fieldset>
+    <fieldset class="psGroup"><legend>Print</legend>
+      <div class="psCheckGrid">
+        <label class="checkLine"><input type="checkbox" id="psGridlines"${draft.gridlines?" checked":""}> Gridlines</label>
+        <label class="checkLine"><input type="checkbox" id="psBlackWhite"${draft.blackWhite?" checked":""}> Black and white</label>
+        <label class="checkLine"><input type="checkbox" id="psDraft"${draft.draftQuality?" checked":""}> Draft quality</label>
+        <label class="checkLine"><input type="checkbox" id="psHeadings"${draft.headings?" checked":""}> Row and column headings</label>
+      </div>
+      <div class="psRow" style="margin-top:10px;margin-bottom:0"><label for="psComments">Comments:</label>
+        <select id="psComments">
+          ${[["none","(None)"],["end","At end of sheet"],["displayed","As displayed on sheet"]]
+            .map(([v,lab])=>`<option value="${v}"${draft.comments===v?" selected":""}>${lab}</option>`).join("")}
+        </select></div>
+    </fieldset>
+    <fieldset class="psGroup"><legend>Page order</legend>
+      <label class="radioLine"><input type="radio" name="psPageOrder" value="downThenOver"${draft.pageOrder!=="overThenDown"?" checked":""}> Down, then over</label>
+      <label class="radioLine"><input type="radio" name="psPageOrder" value="overThenDown"${draft.pageOrder==="overThenDown"?" checked":""}> Over, then down</label>
+    </fieldset>
+  </section>
+  <div class="psBtnRow">
+    <button type="button" class="btn" id="psPrintBtn">Print…</button>
+    <button type="button" class="btn" id="psPreviewBtn">Print Preview</button>
+    <button type="button" class="btn" id="psOptionsBtn">Options…</button>
+  </div>`;
+  const collect=body=>{
+    const q=id=>body.querySelector("#"+id);
+    draft.orientation=body.querySelector('input[name="psOrient"]:checked').value;
+    draft.scalingMode=body.querySelector('input[name="psScaling"]:checked').value;
+    draft.scale=clamp(Math.round(+q("psScale").value)||100,10,400);
+    draft.fitWidth=clamp(Math.round(+q("psFitW").value)||0,0,100);
+    draft.fitHeight=clamp(Math.round(+q("psFitH").value)||0,0,100);
+    draft.fit=draft.scalingMode==="fit";
+    draft.paper=q("psPaper").value;
+    draft.printQuality=q("psQuality").value;
+    draft.firstPageNumber=q("psFirstPage").value.trim()||"Auto";
+    for(const k of["top","bottom","left","right","header","footer"]){
+      const n=parseNumberID(q("psMargin_"+k).value.trim());
+      draft.marginValues[k]=n===null?draft.marginValues[k]:clamp(n,0,10);
+    }
+    draft.centerHorizontally=q("psCenterH").checked;
+    draft.centerVertically=q("psCenterV").checked;
+    draft.area=q("psArea").value.trim()||null;
+    draft.titles=q("psTitlesRows").value.trim()||null;
+    draft.titlesCols=q("psTitlesCols").value.trim()||null;
+    draft.gridlines=q("psGridlines").checked;
+    draft.blackWhite=q("psBlackWhite").checked;
+    draft.draftQuality=q("psDraft").checked;
+    draft.headings=q("psHeadings").checked;
+    draft.comments=q("psComments").value;
+    draft.pageOrder=body.querySelector('input[name="psPageOrder"]:checked').value;
+    return draft;
+  };
+  const switchTab=(body,k)=>{
+    body.querySelectorAll("[data-pstab]").forEach(b=>{
+      b.classList.toggle("on",b.dataset.pstab===k);
+      b.setAttribute("aria-selected",String(b.dataset.pstab===k));
+    });
+    body.querySelectorAll("[data-pspanel]").forEach(p=>p.hidden=p.dataset.pspanel!==k);
+  };
+  const apply=body=>{
+    collect(body);
+    if(draft.area){
+      const parts=draft.area.split(",").map(s=>s.trim()).filter(Boolean);
+      if(parsePrintAreas(draft.area).length!==parts.length){
+        toast("Print area tidak dikenali — contoh A1:C10",3600);
+        switchTab(body,"sheet");body.querySelector("#psArea").focus();
+        return false;
+      }
+      draft.area=parsePrintAreas(draft.area)
+        .map(rg=>rangeStr(rg.r1,rg.c1,rg.r2,rg.c2)).join(",");
+    }
+    if(draft.titles&&!parseTitleRows(draft.titles)){
+      toast("Rows to repeat tidak dikenali — contoh $1:$1",3600);
+      switchTab(body,"sheet");body.querySelector("#psTitlesRows").focus();
+      return false;
+    }
+    if(draft.titlesCols&&!parseTitleCols(draft.titlesCols)){
+      toast("Columns to repeat tidak dikenali — contoh $A:$A",3600);
+      switchTab(body,"sheet");body.querySelector("#psTitlesCols").focus();
+      return false;
+    }
+    if(!/^auto$/i.test(draft.firstPageNumber)){
+      const n=parseInt(draft.firstPageNumber,10);
+      if(isNaN(n)||n<1||String(n)!==draft.firstPageNumber){
+        toast("First page number harus Auto atau angka positif",3600);
+        switchTab(body,"page");body.querySelector("#psFirstPage").focus();
+        return false;
+      }
+      draft.firstPageNumber=String(n);
+    }else draft.firstPageNumber="Auto";
+    const paper=paperOf(draft),land=draft.orientation==="landscape";
+    const pwCm=(land?paper.h:paper.w)/10,phCm=(land?paper.w:paper.h)/10;
+    if(draft.marginValues.left+draft.marginValues.right>=pwCm||
+       draft.marginValues.top+draft.marginValues.bottom>=phCm){
+      toast("Margin terlalu besar untuk ukuran kertas ini",3600);
+      switchTab(body,"margins");
+      return false;
+    }
+    const match=Object.entries(MARGIN_PRESETS).find(([,preset])=>
+      Object.keys(preset).every(k=>Math.abs(preset[k]-draft.marginValues[k])<0.011));
+    draft.margins=match?match[0]:"custom";
+    draft.header=draft.headerSections.center;
+    draft.footer=draft.footerSections.center;
+    Object.assign(ensurePrint(sh()),clone(draft));
+    markDirty();renderRibbon();renderGrid();
+    if($("#fileOverlay").classList.contains("open")&&S.fileSection==="print")renderFileMain();
+    return true;
+  };
+  const {close,body}=openModal("Page Setup",bodyHTML,[
+    {label:"Cancel"},
+    {label:"OK",primary:true,onClick:(c,b)=>{if(apply(b))c()}},
+  ],{className:"pageSetup",sticky:true});
+  body.querySelectorAll("[data-pstab]").forEach(b=>b.onclick=()=>switchTab(body,b.dataset.pstab));
+  const syncScaling=()=>{
+    const fit=body.querySelector("#psScaleFit").checked;
+    body.querySelector("#psScale").disabled=fit;
+    body.querySelector("#psFitW").disabled=!fit;
+    body.querySelector("#psFitH").disabled=!fit;
+  };
+  body.querySelectorAll('input[name="psScaling"]').forEach(r=>r.addEventListener("change",syncScaling));
+  syncScaling();
+  const updateMarginPreview=()=>{
+    collect(body);
+    const paper=paperOf(draft),land=draft.orientation==="landscape";
+    const pw=land?paper.h:paper.w,ph=land?paper.w:paper.h;
+    const box=body.querySelector("#psMarginPreview");
+    const bw=170,bh=Math.min(240,Math.round(bw*ph/pw));
+    box.style.width=bw+"px";box.style.height=bh+"px";
+    const mv=draft.marginValues;
+    const inner=body.querySelector("#psPrevInner");
+    inner.style.left=(mv.left*10/pw*100)+"%";
+    inner.style.right=(mv.right*10/pw*100)+"%";
+    inner.style.top=(mv.top*10/ph*100)+"%";
+    inner.style.bottom=(mv.bottom*10/ph*100)+"%";
+    body.querySelector("#psPrevHeader").style.top=(mv.header*10/ph*100)+"%";
+    body.querySelector("#psPrevFooter").style.bottom=(mv.footer*10/ph*100)+"%";
+    body.querySelector("#psPrevLabel").textContent=
+      paper.label+(land?" — Landscape":" — Portrait");
+  };
+  ["top","bottom","left","right","header","footer"].forEach(k=>
+    body.querySelector("#psMargin_"+k).addEventListener("input",updateMarginPreview));
+  body.querySelectorAll('input[name="psOrient"]').forEach(r=>r.addEventListener("change",updateMarginPreview));
+  body.querySelector("#psPaper").addEventListener("change",updateMarginPreview);
+  updateMarginPreview();
+  for(const kind of["header","footer"]){
+    const sections=kind==="header"?draft.headerSections:draft.footerSections;
+    body.querySelector("#psHF_"+kind).addEventListener("change",e=>{
+      if(e.target.value==="__custom")return;
+      sections.left="";sections.right="";sections.center=e.target.value;
+      body.querySelector("#psHFPrev_"+kind).innerHTML=hfPreview(sections);
+    });
+    body.querySelector("#psHFCustom_"+kind).onclick=()=>{
+      collect(body);
+      customHeaderFooterDialog(kind,draft);
+    };
+  }
+  body.querySelector("#psAreaFromSel").onclick=()=>{
+    const sn=selNorm();
+    body.querySelector("#psArea").value=rangeStr(sn.r1,sn.c1,sn.r2,sn.c2);
+  };
+  body.querySelector("#psPrintBtn").onclick=()=>{
+    if(apply(body)){close();printSheet()}
+  };
+  body.querySelector("#psPreviewBtn").onclick=()=>{
+    if(apply(body)){close();openFile("print")}
+  };
+  body.querySelector("#psOptionsBtn").onclick=()=>{
+    if(apply(body)){
+      close();
+      toast("Opsi printer (termasuk kualitas cetak) diatur di dialog Printer sistem",3800);
+      printSheet();
+    }
+  };
 }
 
 /* ================= Menu File (layar penuh) ================= */
@@ -7009,11 +7697,20 @@ function renderFileMain(){
   }
 }
 function renderPrintScreen(main){
-  const p=sh().print,ps=printSettings;
-  const marginLabel={normal:"Normal Margins",wide:"Wide Margins",narrow:"Narrow Margins"}[p.margins];
-  const marginDesc={normal:"Top: 1,91 cm Bottom: 1,91 cm",wide:"Top: 2,54 cm Bottom: 2,54 cm",narrow:"Top: 0,64 cm Bottom: 0,64 cm"}[p.margins];
+  const p=ensurePrint(sh()),ps=printSettings;
+  const cmTxt=v=>String(v).replace(".",",");
+  const marginLabel={normal:"Normal Margins",wide:"Wide Margins",narrow:"Narrow Margins",custom:"Custom Margins"}[p.margins]||"Custom Margins";
+  const marginDesc=`Top: ${cmTxt(p.marginValues.top)} cm Bottom: ${cmTxt(p.marginValues.bottom)} cm Left: ${cmTxt(p.marginValues.left)} cm Right: ${cmTxt(p.marginValues.right)} cm`;
   const scopeLabel={active:"Print Active Sheets",workbook:"Print Entire Workbook",selection:"Print Selection"}[ps.scope];
-  const scalingLabel={none:"No Scaling",fitPage:"Fit Sheet on One Page",fitCols:"Fit All Columns on One Page",fitRows:"Fit All Rows on One Page"}[ps.scaling];
+  const pageScaling=p.scalingMode==="fit"
+    ?`Fit to ${p.fitWidth||0} page(s) wide by ${p.fitHeight||0} tall`
+    :(p.scale===100?"No Scaling":`Adjust to ${p.scale}%`);
+  const scalingLabel=ps.scaling==="none"?pageScaling
+    :{fitPage:"Fit Sheet on One Page",fitCols:"Fit All Columns on One Page",fitRows:"Fit All Rows on One Page"}[ps.scaling];
+  const paper=paperOf(p),land=p.orientation==="landscape";
+  const prevPad=[p.marginValues.top,p.marginValues.right,p.marginValues.bottom,p.marginValues.left]
+    .map(v=>Math.round(clamp(v*22,8,72))+"px").join(" ");
+  const prevRatio=(land?paper.w:paper.h)/(land?paper.h:paper.w);
   const used=usedRange(sh());
   const hasData=Object.keys(sh().cells).some(k=>sh().cells[k].v);
   main.innerHTML=`
@@ -7050,7 +7747,7 @@ function renderPrintScreen(main){
       </button>
       <button type="button" class="listItem" id="prPaper" style="width:100%">
         <span style="width:28px;height:28px">${icon("page")}</span>
-        <span class="grow"><b>${esc(p.paper)}</b><span class="sub">Ukuran kertas</span></span><span>▾</span>
+        <span class="grow"><b>${esc(paper.label)}</b><span class="sub">Ukuran kertas</span></span><span>▾</span>
       </button>
       <button type="button" class="listItem" id="prMargins" style="width:100%">
         <span style="width:28px;height:28px">${icon("margin")}</span>
@@ -7058,15 +7755,15 @@ function renderPrintScreen(main){
       </button>
       <button type="button" class="listItem" id="prScaling" style="width:100%">
         <span style="width:28px;height:28px">${icon("zoom")}</span>
-        <span class="grow"><b>${scalingLabel}</b><span class="sub">${ps.scaling==="none"?"Print sheets at their actual size":"Skala agar muat"}</span></span><span>▾</span>
+        <span class="grow"><b>${scalingLabel}</b><span class="sub">${ps.scaling==="none"?"Dari Page Setup":"Skala agar muat"}</span></span><span>▾</span>
       </button>
       <div style="text-align:right"><button type="button" id="prSetup" style="color:var(--accent-dark);text-decoration:underline;min-height:32px">Page Setup</button></div>
     </div>
     <div style="flex:1;background:#e8e8e8;margin:-30px -38px -30px 0;padding:34px;display:grid;place-items:start center;overflow:auto">
       ${hasData?`<div id="prPreview" style="background:#fff;box-shadow:0 3px 18px rgba(0,0,0,.28);
-          width:${p.orientation==="portrait"?"min(560px,90%)":"min(760px,96%)"};
-          min-height:${p.orientation==="portrait"?"720px":"520px"};padding:44px 40px;overflow:hidden">
-          <div style="transform:scale(.92);transform-origin:top left">${sheetPrintHTML(sh(),true)}</div>
+          width:${land?"min(760px,96%)":"min(560px,90%)"};
+          min-height:${land?Math.round(760*prevRatio):Math.round(560*prevRatio)}px;padding:${prevPad};overflow:hidden">
+          <div style="zoom:${printScaleFor(sh(),printRangesFor(sh()))};min-height:${Math.round(Math.max(200,(land?Math.round(760*prevRatio):Math.round(560*prevRatio))-Math.round(clamp(p.marginValues.top*22,8,72))-Math.round(clamp(p.marginValues.bottom*22,8,72)))/printScaleFor(sh(),printRangesFor(sh())))}px">${sheetPrintHTML(sh())}</div>
         </div>`
         :`<p style="color:#666;margin-top:38vh">We didn't find anything to print.</p>`}
     </div>
@@ -7095,24 +7792,26 @@ function renderPrintScreen(main){
   };
   main.querySelector("#prOrient").onclick=e=>{
     showMenu(e.clientX,e.clientY,[
-      {label:"Portrait Orientation",check:p.orientation==="portrait",action:()=>{p.orientation="portrait";markDirty();refresh()}},
-      {label:"Landscape Orientation",check:p.orientation==="landscape",action:()=>{p.orientation="landscape";markDirty();refresh()}},
+      {label:"Portrait Orientation",check:p.orientation==="portrait",action:()=>{setPrint({orientation:"portrait"},{silent:true});refresh()}},
+      {label:"Landscape Orientation",check:p.orientation==="landscape",action:()=>{setPrint({orientation:"landscape"},{silent:true});refresh()}},
     ]);
   };
   main.querySelector("#prPaper").onclick=e=>{
-    showMenu(e.clientX,e.clientY,["A4","A3","A5","Letter","Legal"].map(s=>({
-      label:s,check:p.paper===s,action:()=>{p.paper=s;markDirty();refresh()}})));
+    showMenu(e.clientX,e.clientY,PAPERS.map(pp=>({
+      label:pp.label,check:p.paper===pp.id,action:()=>{setPrint({paper:pp.id},{silent:true});refresh()}})));
   };
   main.querySelector("#prMargins").onclick=e=>{
     showMenu(e.clientX,e.clientY,[
-      {label:"Normal Margins",check:p.margins==="normal",action:()=>{p.margins="normal";markDirty();refresh()}},
-      {label:"Wide Margins",check:p.margins==="wide",action:()=>{p.margins="wide";markDirty();refresh()}},
-      {label:"Narrow Margins",check:p.margins==="narrow",action:()=>{p.margins="narrow";markDirty();refresh()}},
+      {label:"Normal Margins",check:p.margins==="normal",action:()=>{setPrint({margins:"normal"},{silent:true});refresh()}},
+      {label:"Wide Margins",check:p.margins==="wide",action:()=>{setPrint({margins:"wide"},{silent:true});refresh()}},
+      {label:"Narrow Margins",check:p.margins==="narrow",action:()=>{setPrint({margins:"narrow"},{silent:true});refresh()}},
+      {sep:true},
+      {label:"Custom Margins…",action:()=>pageSetupDialog("margins")},
     ]);
   };
   main.querySelector("#prScaling").onclick=e=>{
     showMenu(e.clientX,e.clientY,[
-      {label:"No Scaling — Print sheets at their actual size",check:ps.scaling==="none",action:()=>{ps.scaling="none";refresh()}},
+      {label:"Page Setup scaling — "+pageScaling,check:ps.scaling==="none",action:()=>{ps.scaling="none";refresh()}},
       {label:"Fit Sheet on One Page",check:ps.scaling==="fitPage",action:()=>{ps.scaling="fitPage";refresh()}},
       {label:"Fit All Columns on One Page",check:ps.scaling==="fitCols",action:()=>{ps.scaling="fitCols";refresh()}},
       {label:"Fit All Rows on One Page",check:ps.scaling==="fitRows",action:()=>{ps.scaling="fitRows";refresh()}},
@@ -7214,7 +7913,7 @@ function initGridEvents(){
         sheet.colW[resizeDrag.index]=clamp(resizeDrag.orig+(e.clientX-resizeDrag.start)/zoomF(),8,600);
       else
         sheet.rowH[resizeDrag.index]=clamp(resizeDrag.orig+(e.clientY-resizeDrag.start)/zoomF(),8,300);
-      renderGrid();
+      scheduleRenderGrid();
     }
   });
   addEventListener("pointerup",()=>{
@@ -7307,15 +8006,25 @@ function initGridEvents(){
       setZoom(wb().zoom+(e.deltaY<0?10:-10));
     }
   },{passive:false});
+  let scrollRaf=false;
   scroll.addEventListener("scroll",()=>{
-    if(sh().view.ruler)renderRuler(sh());
-    if(scroll.scrollTop+scroll.clientHeight>scroll.scrollHeight-240){
-      sh().rows+=40;renderGrid();
-    }
-    if(scroll.scrollLeft+scroll.clientWidth>scroll.scrollWidth-240){
-      sh().cols+=6;renderGrid();
-    }
+    scrollPos.l=scroll.scrollLeft;scrollPos.t=scroll.scrollTop;
+    if(scrollRaf)return;
+    scrollRaf=true;
+    requestAnimationFrame(()=>{
+      scrollRaf=false;
+      if(sh().view.ruler)renderRuler(sh());
+      let grew=false;
+      if(scroll.scrollTop+scroll.clientHeight>scroll.scrollHeight-240){
+        sh().rows+=40;grew=true;
+      }
+      if(scroll.scrollLeft+scroll.clientWidth>scroll.scrollWidth-240){
+        sh().cols+=6;grew=true;
+      }
+      if(grew)scheduleRenderGrid();
+    });
   });
+  window.addEventListener("resize",()=>{scrollMetrics=null});
   initDrawEvents(scroll);
 }
 function cellContextMenu(x,y){
@@ -7483,6 +8192,9 @@ function initKeyboard(){
       if(next)next.focus();
       return;
     }
+    /* Menu terbuka: Enter/Space mengaktifkan item terfokus (perilaku bawaan
+       tombol), tombol lain tidak memindah sel di belakang menu. */
+    if(menuOpen)return;
     if(inField||S.editing)return;
     if($("#modalWrap").classList.contains("open")||$("#fileOverlay").classList.contains("open"))return;
     const ctrl=e.ctrlKey||e.metaKey;
@@ -7566,7 +8278,7 @@ function initKeyboard(){
         }
         break;
       }
-      case "F9":e.preventDefault();renderGrid();toast("Dihitung ulang");break;
+      case "F9":e.preventDefault();invalidateCalc();renderGrid();toast("Dihitung ulang");break;
       case "F11":if(e.shiftKey){e.preventDefault();addSheet()}break;
       case "=":e.preventDefault();startEdit(a.r,a.c,"=");break;
       default:
@@ -7748,13 +8460,22 @@ window.__sheetlySelfTest=function(){
     normalizeFnArg("B2:B5","range"),
   ].join("|");
   results.fnParseCall=JSON.stringify(parseSingleFunctionCall("=AVERAGE(B2:B5)"));
+  /* Page Setup & Print Area */
+  const ps=ensurePrint(sheet);
+  ps.area="A1:B5";ps.scalingMode="fit";ps.fitWidth=1;ps.fitHeight=1;
+  results.printAreas=parsePrintAreas("A1:B5,D1:E2").length;
+  results.printFitScale=printScaleFor(sheet,printRangesFor(sheet));
+  results.printFirstPage=firstPageNum({firstPageNumber:"3"});
+  results.hfCode=hfText("Page &P of &N — &A",sheet,3,7);
   results.pass=results.sum===5700&&results.average===1425&&results.if==="Bagus"&&
     results.vlookup===900&&results.xlookup==="April"&&results.countif===3&&
     results.sumif===1200&&results.chartColumn&&results.chartPie&&
     results.fnArgsCoverage&&results.fnCategories&&
     results.fnFormula==="=AVERAGE(B2:B5)"&&
     results.fnNormalize==='"Lulus"|">1000"|1.5|DATE(2026;12;30)|B2:B5'&&
-    results.fnParseCall==='{"name":"AVERAGE","args":["B2:B5"]}';
+    results.fnParseCall==='{"name":"AVERAGE","args":["B2:B5"]}'&&
+    results.printAreas===2&&results.printFitScale>0&&results.printFitScale<=1&&
+    results.printFirstPage===3&&results.hfCode==="Page 3 of 7 — Sheet1";
   return results;
 };
 /* ================= Mulai ================= */
