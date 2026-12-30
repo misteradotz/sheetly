@@ -29,7 +29,7 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- Title bar ---------- */
 #titlebar{height:42px;flex:0 0 42px;background:var(--accent-dark);color:#fff;display:flex;align-items:center;gap:6px;padding:0 8px;user-select:none}
-.logo{width:28px;height:28px;flex:0 0 28px;background:#fff;color:var(--accent-dark);border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:19px;line-height:1}
+.logo{width:28px;height:28px;flex:0 0 28px;background:#fff;color:#185c37;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:19px;line-height:1}
 .appname{font-weight:700;font-size:16px;margin-right:2px}
 .tbtn{width:32px;height:32px;border-radius:4px;display:grid;place-items:center;color:#fff}
 .tbtn:hover{background:rgba(255,255,255,.16)}
@@ -422,11 +422,11 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
   #statusStats{display:none}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="sheetly-192.png"><link rel="apple-touch-icon" href="sheetly-192.png"><meta name="theme-color" content="#16a34a"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="sheetly-192.png"><link rel="apple-touch-icon" href="sheetly-192.png"><meta name="theme-color" content="#185c37"></head>
 <body>
 <div id="app">
   <header id="titlebar">
-    <div class="logo" aria-hidden="true">S</div>
+    <div class="logo" aria-hidden="true">X</div>
     <div class="appname">Sheetly</div>
     <button class="tbtn" id="tbSave" title="Simpan (Ctrl+S)" aria-label="Simpan"></button>
     <button class="tbtn" id="tbUndo" title="Urungkan (Ctrl+Z)" aria-label="Urungkan"></button>
@@ -7203,16 +7203,23 @@ function buildPrintArea(){
   }
   $("#printArea").innerHTML=html;
 }
+function showPrintPreview(pdf){
+  buildPrintArea();
+  openModal(pdf?"Simpan sebagai PDF":"Pratinjau cetak",
+    `<p style="margin:0 0 12px">Tekan <b>Ctrl+P</b> untuk membuka dialog cetak browser`+
+    (pdf?`, lalu pilih tujuan <b>“Simpan sebagai PDF”</b>.`:`. Area di bawah ini yang akan dicetak.`)+`</p>`+
+    `<div style="background:#fff;border:1px solid var(--line);max-height:62dvh;overflow:auto;padding:16px">`+
+    $("#printArea").innerHTML+`</div>`,
+    [{label:"Tutup",primary:true}],{wide:true});
+}
 function printSheet(){
   if(S.editing)endEdit(true);
-  buildPrintArea();
-  setTimeout(()=>window.print(),30);
+  showPrintPreview(false);
 }
 function exportPDF(){
-  buildPrintArea();
-  toast("Di dialog cetak, pilih tujuan “Simpan sebagai PDF”",3800);
-  setTimeout(()=>window.print(),450);
+  showPrintPreview(true);
 }
+window.addEventListener("beforeprint",()=>{try{buildPrintArea()}catch(e){}});
 
 /* ---------- Dialog Page Setup ---------- */
 const HF_PRESETS=[
@@ -7585,7 +7592,7 @@ function renderFileMain(){
       <h3 style="font-size:17px">Templat</h3>${templateCardsHTML()}
       <h3 style="font-size:17px;margin-top:26px">Terbuka saat ini</h3>
       ${S.wbs.map((x,i)=>`<button type="button" class="recentItem" data-wb="${i}">
-        <span class="fi">S</span><span class="grow" style="flex:1;text-align:left"><b>${esc(x.name)}</b>
+        <span class="fi">X</span><span class="grow" style="flex:1;text-align:left"><b>${esc(x.name)}</b>
         <span class="sub" style="display:block;color:var(--muted)">${x.sheets.length} lembar • diubah ${new Date(x.modified).toLocaleString("id-ID")}</span></span>
         <span class="sub">${x.unsaved?"● ada perubahan belum disimpan ke file":"✓ tersimpan"}</span></button>`).join("")}`;
     main.querySelector("#fmNew").onclick=()=>{closeFile();newWorkbookUI()};
@@ -7602,11 +7609,11 @@ function renderFileMain(){
       <div class="btnRow"><button type="button" class="btn primary" id="fmBrowse">Telusuri berkas…</button></div>
       <h3 style="font-size:17px;margin-top:26px">Buku kerja terbuka</h3>
       ${S.wbs.map((x,i)=>`<button type="button" class="recentItem" data-wb="${i}">
-        <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
+        <span class="fi">X</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
         <span class="sub" style="display:block;color:var(--muted)">${x.unsaved?"● ada perubahan belum disimpan ke file":"✓ tersimpan"}</span></span></button>`).join("")}
       <h3 style="font-size:17px;margin-top:26px">Buku kerja terakhir</h3>
       ${S.recentWbs.length?S.recentWbs.map((x,i)=>`<button type="button" class="recentItem" data-recent="${i}">
-        <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
+        <span class="fi">X</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
         <span class="sub" style="display:block;color:var(--muted)">${x.sheets.length} lembar${x.closedAt?" • ditutup "+new Date(x.closedAt).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""} — klik untuk membuka di tab baru</span></span></button>`).join("")
         :`<p class="muted">Belum ada buku kerja terakhir. Buku kerja yang ditutup akan muncul di sini.</p>`}`;
     main.querySelector("#fmBrowse").onclick=()=>{closeFile();openFilePicker()};
