@@ -40,6 +40,11 @@ input,select,textarea{font:inherit;color:inherit}
 #autosaveStatus{font-size:12px;opacity:.92;white-space:nowrap;display:flex;align-items:center;gap:5px}
 #autosaveStatus .dot{width:8px;height:8px;border-radius:50%;background:#7ee2a8;display:inline-block}
 #autosaveStatus.dirty .dot{background:var(--warn)}
+.autosaveCtl{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:#e6f4ea}
+.switch{width:34px;height:18px;border-radius:9px;background:rgba(255,255,255,.35);position:relative;flex:0 0 auto;padding:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"]{background:#57ab7a}
+.switch[aria-checked="true"]::after{left:18px}
 .spacer{flex:1}
 .modeToggle{display:flex;background:rgba(255,255,255,.16);border-radius:14px;padding:2px}
 .modeToggle button{color:#fff;padding:3px 12px;border-radius:12px;font-size:13px;min-height:24px}
@@ -54,7 +59,8 @@ input,select,textarea{font:inherit;color:inherit}
 .wbtab{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.55);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;padding:3px 8px 4px 12px;font-size:13px;max-width:220px;white-space:nowrap;min-height:26px}
 .wbtab.on{background:var(--ribbon);font-weight:700}
 .wbtab .nm{overflow:hidden;text-overflow:ellipsis}
-.wbtab .dirtydot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:0 0 7px}
+.wbtab .wbstat{font-size:9px;color:#2e7d46;flex:0 0 auto}
+.wbtab .wbstat.dirty{color:#b77900;font-size:11px}
 .wbtab .x{width:20px;height:20px;border-radius:3px;display:grid;place-items:center;color:var(--muted)}
 .wbtab .x:hover{background:rgba(0,0,0,.1);color:var(--ink)}
 .wbtabAdd{width:28px;height:26px;border-radius:4px;display:grid;place-items:center;font-size:18px;color:var(--accent-dark)}
@@ -281,7 +287,7 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
   .printHF{display:flex;justify-content:space-between;font-size:10pt;color:#555;padding:4px 0}
 }
 @media (max-width:760px){
-  .appname,#autosaveStatus,#btnExplore,#btnHistory{display:none}
+  .appname,#autosaveStatus,#btnExplore,#btnHistory,#tbPrint,.autosaveCtl .as-lbl{display:none}
   #wbName{width:92px}
   #ribbonTabs{flex-wrap:wrap}
   .modeToggle button{padding:3px 8px}
@@ -307,8 +313,12 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
     <button class="tbtn" id="tbRedo" title="Ulangi (Ctrl+Y)" aria-label="Ulangi"></button>
     <button class="tbtn" id="tbPrint" title="Cetak — Printer sistem (Ctrl+P)" aria-label="Cetak"></button>
     <div class="spacer"></div>
+    <div class="autosaveCtl">
+      <span class="as-lbl">Simpan Otomatis</span>
+      <button id="autosaveSwitch" class="switch" type="button" role="switch" aria-checked="true" aria-label="Simpan otomatis" title="Simpan otomatis ke perangkat ini"></button>
+    </div>
     <input id="wbName" value="Buku Kerja1" aria-label="Nama buku kerja" spellcheck="false">
-    <div id="autosaveStatus" title="Status simpan otomatis"><span class="dot"></span><span class="txt">Tersimpan otomatis</span></div>
+    <div id="autosaveStatus" title="Status simpan otomatis"><span class="dot"></span><span class="txt">Simpan otomatis aktif</span></div>
     <div class="spacer"></div>
     <button class="hbtn" id="btnExplore" title="Jelajahi ringkasan data"></button>
     <button class="hbtn" id="btnHistory" title="Riwayat versi"></button>
@@ -610,14 +620,20 @@ function newSheet(name){
     view:{gridlines:true,headings:true,pageLayout:false,pageBreakPreview:false,ruler:false},split:null,hidden:false};
 }
 function newWorkbook(name,sheets){
-  const w={id:uid(),name:name||("Buku Kerja"+(wbSeq++)),sheets:sheets&&sheets.length?sheets:[newSheet("Sheet1")],
-    activeSheet:0,zoom:100,dirty:false,names:{},protected:false,created:Date.now(),modified:Date.now(),versions:[]};
+  if(!name){
+    let n=wbSeq;
+    while(typeof S!=="undefined"&&S.wbs.some(w=>w.name==="Buku Kerja"+n))n++;
+    name="Buku Kerja"+n;wbSeq=n+1;
+  }
+  const w={id:uid(),name,sheets:sheets&&sheets.length?sheets:[newSheet("Sheet1")],
+    activeSheet:0,zoom:100,dirty:false,pristine:!(sheets&&sheets.length),savedAt:null,
+    names:{},protected:false,created:Date.now(),modified:Date.now(),versions:[]};
   sheetSeq=Math.max(sheetSeq,w.sheets.length+1);
   return w;
 }
 const S={wbs:[],activeWb:0,tab:"Home",mode:"edit",editing:false,editCell:null,clipboard:null,formatPainter:null,
   showFormulas:false,trace:new Set(),calcManual:false,autosave:true,drawer:null,selectedObj:null,fileSection:"home",
-  lastSavedAt:null,fnIndex:0,recentFns:[],watch:[],showComments:true,drawTool:null,pen:{name:'Pena hitam',color:'#1a1a1a',width:2.6,opacity:1},inkSel:new Set()};
+  lastSavedAt:null,recentWbs:[],saveFailed:false,quotaWarned:false,fnIndex:0,recentFns:[],watch:[],showComments:true,drawTool:null,pen:{name:'Pena hitam',color:'#1a1a1a',width:2.6,opacity:1},inkSel:new Set()};
 const undoMap=new Map(), redoMap=new Map();
 const wb=()=>S.wbs[S.activeWb];
 const sh=()=>wb().sheets[wb().activeSheet];
@@ -1149,7 +1165,8 @@ function doRedo(){
   restoreSnapshot(st.pop());
 }
 function markDirty(){
-  wb().dirty=true;wb().modified=Date.now();
+  const w=wb();if(!w)return;
+  w.dirty=true;w.pristine=false;w.modified=Date.now();
   updateSaveStatus();renderWbTabs();scheduleAutosave();
 }
 function afterChange(renderRibbonToo=false){
@@ -1167,27 +1184,118 @@ function toast(msg,ms=2600){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms);
 }
 function updateSaveStatus(){
-  const el=$("#autosaveStatus"),w=wb();if(!w)return;
+  const el=$("#autosaveStatus"),w=wb();if(!w||!el)return;
   const dirty=S.wbs.some(x=>x.dirty);
-  el.classList.toggle("dirty",dirty&&!S.autosave);
+  el.classList.toggle("dirty",dirty);
+  const sw=$("#autosaveSwitch");
+  if(sw)sw.setAttribute("aria-checked",String(!!S.autosave));
   const txt=el.querySelector(".txt");
-  if(!S.autosave)txt.textContent=dirty?"Belum disimpan":"Tersimpan";
-  else if(S.lastSavedAt)txt.textContent="Tersimpan otomatis "+new Date(S.lastSavedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  const savedAt=w.savedAt||S.lastSavedAt;
+  const jam=savedAt?new Date(savedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):"";
+  if(S.saveFailed)txt.textContent="Gagal menyimpan otomatis";
+  else if(!S.autosave)txt.textContent=dirty?"Belum tersimpan":(jam?"Tersimpan "+jam:"Tersimpan");
+  else if(dirty)txt.textContent="Menyimpan…";
+  else if(jam)txt.textContent="Tersimpan "+jam;
   else txt.textContent="Simpan otomatis aktif";
   $("#wbName").value=w.name;
   document.title=w.name+" — Sheetly";
 }
+/* Simpan otomatis lokal seperti Wordly: tiap buku kerja tersimpan sebagai
+   objeknya sendiri (tidak tercampur), tab kotor ● berubah ✓ setelah
+   tersimpan, dan isi kembali utuh setelah refresh. */
 const AUTOSAVE_KEY="sheetly-autosave-v1";
-let lastVersionAt=0;
-const scheduleAutosave=debounce(()=>{
-  if(!S.autosave)return;
+const AUTOSAVE_PREF_KEY="sheetly-autosave-on";
+let lastVersionAt=0,autosaveTimer=null;
+function persistState(){
+  const slimWb=w=>({...w,versions:(w.versions||[]).slice(0,12)});
+  const payload={v:2,wbs:S.wbs.map(slimWb),activeWb:S.activeWb,tab:S.tab,
+    recent:(S.recentWbs||[]).map(slimWb),savedAt:Date.now()};
   try{
-    localStorage.setItem(AUTOSAVE_KEY,JSON.stringify({wbs:S.wbs,activeWb:S.activeWb,tab:S.tab,savedAt:Date.now()}));
-    S.lastSavedAt=Date.now();
-    if(Date.now()-lastVersionAt>90000){lastVersionAt=Date.now();addVersion("Simpan otomatis",true)}
-    updateSaveStatus();
-  }catch(e){/* penyimpanan penuh: abaikan */}
-},700);
+    localStorage.setItem(AUTOSAVE_KEY,JSON.stringify(payload));
+    return true;
+  }catch(e){
+    /* Penyimpanan penuh: coba lagi tanpa riwayat versi, isi sel tetap disimpan. */
+    try{
+      const noVer=w=>({...w,versions:[]});
+      localStorage.setItem(AUTOSAVE_KEY,JSON.stringify(
+        {...payload,wbs:S.wbs.map(noVer),recent:(S.recentWbs||[]).map(noVer)}));
+      return true;
+    }catch(e2){return false}
+  }
+}
+function saveNow(silent=false){
+  if(!S.autosave){
+    if(!silent)toast("Simpan Otomatis mati — nyalakan sakelar di bilah judul.");
+    return false;
+  }
+  clearTimeout(autosaveTimer);autosaveTimer=null;
+  if(Date.now()-lastVersionAt>90000){
+    lastVersionAt=Date.now();
+    try{addVersion("Simpan otomatis",true)}catch(e){}
+  }
+  const now=Date.now();
+  S.wbs.forEach(w=>{w.savedAt=now});
+  if(!persistState()){
+    S.saveFailed=true;
+    updateSaveStatus();renderWbTabs();
+    if(!silent||!S.quotaWarned){
+      S.quotaWarned=true;
+      toast("Simpan otomatis gagal. Unduh buku kerja lewat File → Simpan Sebagai → .xlsx.",4200);
+    }
+    return false;
+  }
+  S.saveFailed=false;S.quotaWarned=false;S.lastSavedAt=now;
+  S.wbs.forEach(w=>{w.dirty=false});
+  updateSaveStatus();renderWbTabs();
+  if(!silent)toast("Semua buku kerja tersimpan otomatis di perangkat ini.");
+  return true;
+}
+function scheduleAutosave(){
+  if(!S.autosave){updateSaveStatus();return}
+  updateSaveStatus();
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(()=>saveNow(true),700);
+}
+function flushAutosave(){
+  if(S.autosave&&(autosaveTimer||S.wbs.some(w=>w.dirty)))saveNow(true);
+}
+function setAutosave(on,opts={}){
+  S.autosave=!!on;
+  try{localStorage.setItem(AUTOSAVE_PREF_KEY,S.autosave?"1":"0")}catch(e){}
+  if(S.autosave){
+    const ok=saveNow(true);
+    if(!opts.silent&&ok)toast("Simpan Otomatis aktif.");
+    return ok;
+  }
+  clearTimeout(autosaveTimer);autosaveTimer=null;
+  updateSaveStatus();renderWbTabs();
+  if(!opts.silent)toast("Simpan Otomatis mati. Unduh buku kerja lewat File → Simpan agar tidak hilang.");
+  return false;
+}
+function wbHasContent(w){
+  return !!w&&w.sheets.some(s=>
+    Object.values(s.cells||{}).some(c=>c&&(c.v||c.comment))||
+    (s.objects&&s.objects.length));
+}
+function pushRecentWb(w){
+  if(!w||(w.pristine&&!wbHasContent(w)))return;
+  const copy=clone(w);
+  copy.versions=[];delete copy.dirty;copy.closedAt=Date.now();
+  const contentKey=x=>x.name+"|"+JSON.stringify(x.sheets.map(s=>({...s,id:undefined})));
+  S.recentWbs=(S.recentWbs||[]).filter(r=>contentKey(r)!==contentKey(copy));
+  S.recentWbs.unshift(copy);
+  S.recentWbs=S.recentWbs.slice(0,8);
+}
+function reopenRecentWb(idx){
+  const r=(S.recentWbs||[])[idx];if(!r)return;
+  if(S.editing)endEdit(true);
+  const copy=clone(r);
+  copy.id=uid();copy.dirty=false;copy.pristine=false;delete copy.closedAt;
+  copy.sheets.forEach(s=>{s.id=uid()});
+  S.wbs.push(copy);S.activeWb=S.wbs.length-1;
+  renderAll();saveNow(true);
+  toast("Buku kerja “"+copy.name+"” dibuka di tab baru.");
+}
 function addVersion(label,silent=false){
   const w=wb();
   const snap=JSON.stringify(serializeWb({...w,versions:[]}));
@@ -1197,15 +1305,54 @@ function addVersion(label,silent=false){
   if(!silent)toast("Versi tersimpan di riwayat");
   if(S.drawer==="history")renderHistory();
 }
+function normalizeSavedWb(w,savedAt,seenIds){
+  if(!w||!Array.isArray(w.sheets)||!w.sheets.length)return null;
+  if(!w.id||seenIds.has(w.id))w.id=uid();
+  seenIds.add(w.id);
+  w.name=typeof w.name==="string"&&w.name?w.name:"Buku Kerja";
+  w.sheets=w.sheets.map(s=>{
+    const sheet={...newSheet(s&&s.name?s.name:"Sheet1"),...(s||{})};
+    if(!sheet.cells||typeof sheet.cells!=="object")sheet.cells={};
+    if(!Array.isArray(sheet.merges))sheet.merges=[];
+    if(!Array.isArray(sheet.objects))sheet.objects=[];
+    if(!sheet.sel)sheet.sel={r:0,c:0,r2:0,c2:0};
+    return sheet;
+  });
+  w.activeSheet=clamp(w.activeSheet||0,0,w.sheets.length-1);
+  w.zoom=w.zoom||100;
+  w.names=w.names||{};
+  w.versions=Array.isArray(w.versions)?w.versions:[];
+  w.created=w.created||Date.now();
+  w.modified=w.modified||w.created;
+  w.savedAt=w.savedAt||savedAt||null;
+  w.pristine=!!w.pristine;
+  w.dirty=false; /* datang dari simpanan lokal = sudah tersimpan */
+  return w;
+}
 function loadAutosave(){
+  try{
+    const pref=localStorage.getItem(AUTOSAVE_PREF_KEY);
+    if(pref!==null)S.autosave=pref==="1";
+  }catch(e){}
   try{
     const raw=localStorage.getItem(AUTOSAVE_KEY);
     if(!raw)return false;
     const data=JSON.parse(raw);
-    if(!data.wbs||!data.wbs.length)return false;
-    S.wbs=data.wbs;S.activeWb=clamp(data.activeWb||0,0,S.wbs.length-1);
+    if(!data||!Array.isArray(data.wbs)||!data.wbs.length)return false;
+    const seenIds=new Set();
+    S.wbs=data.wbs.map(w=>normalizeSavedWb(w,data.savedAt,seenIds)).filter(Boolean);
+    if(!S.wbs.length)return false;
+    S.recentWbs=Array.isArray(data.recent)
+      ?data.recent.map(w=>normalizeSavedWb(w,data.savedAt,seenIds)).filter(Boolean).slice(0,8)
+      :[];
+    S.activeWb=clamp(data.activeWb||0,0,S.wbs.length-1);
     S.lastSavedAt=data.savedAt||null;
-    wbSeq=S.wbs.length+1;
+    if(data.tab&&typeof RIBBON_TABS!=="undefined"&&RIBBON_TABS.includes(data.tab))S.tab=data.tab;
+    wbSeq=1;
+    S.wbs.concat(S.recentWbs).forEach(w=>{
+      const m=/^Buku Kerja(\d+)$/.exec(w.name);
+      if(m)wbSeq=Math.max(wbSeq,+m[1]+1);
+    });
     return true;
   }catch(e){return false}
 }
@@ -4721,9 +4868,9 @@ function unhideSheetDialog(){
 }
 function newWindow(){
   const copy=clone(serializeWb(wb()));
-  copy.id=uid();copy.name=wb().name+" (jendela baru)";copy.dirty=false;
+  copy.id=uid();copy.name=wb().name+" (jendela baru)";copy.dirty=false;copy.pristine=false;
   S.wbs.push(copy);S.activeWb=S.wbs.length-1;
-  renderAll();scheduleAutosave();
+  renderAll();saveNow(true);
   toast("Jendela baru dibuka sebagai tab buku kerja");
 }
 function sideBySide(){
@@ -5280,12 +5427,15 @@ function moveCopySheetDialog(i){
     }}]);
 }
 function renderWbTabs(){
-  const wrap=$("#wbTabs");wrap.innerHTML="";
+  const wrap=$("#wbTabs");if(!wrap)return;wrap.innerHTML="";
   S.wbs.forEach((w,i)=>{
     const tab=el("div","wbtab"+(i===S.activeWb?" on":""));
-    tab.innerHTML=`${w.dirty?'<span class="dirtydot" title="Belum disimpan ke berkas"></span>':""}
+    tab.title=w.name+(w.dirty?" — belum tersimpan":" — tersimpan otomatis");
+    tab.innerHTML=`<span class="wbstat${w.dirty?" dirty":""}" title="${w.dirty?"Belum tersimpan":"Tersimpan otomatis"}">${w.dirty?"●":"✓"}</span>
       <span class="nm">${esc(w.name)}</span>`;
-    const x=el("button","x","✕");x.type="button";x.title="Tutup buku kerja";
+    const x=el("button","x","✕");x.type="button";
+    x.title="Tutup "+w.name;
+    x.setAttribute("aria-label","Tutup buku kerja "+w.name);
     x.onclick=e=>{e.stopPropagation();closeWorkbook(i)};
     tab.appendChild(x);
     tab.onclick=()=>switchWorkbook(i);
@@ -5297,41 +5447,60 @@ function renderWbTabs(){
   });
   const add=el("button","wbtabAdd","+");
   add.type="button";add.title="Buku kerja baru (Ctrl+N)";
+  add.setAttribute("aria-label","Buku kerja baru");
   add.onclick=()=>newWorkbookUI();
   wrap.appendChild(add);
 }
 function switchWorkbook(i){
   if(S.editing)endEdit(true);
+  if(i===S.activeWb)return;
   S.activeWb=i;S.selectedObj=null;
   renderAll();
+  saveNow(true); /* seperti Wordly: pindah tab langsung menyimpan */
 }
 function newWorkbookUI(template){
+  if(S.editing)endEdit(true);
   const w=template?buildTemplate(template):newWorkbook();
   S.wbs.push(w);S.activeWb=S.wbs.length-1;
-  renderAll();scheduleAutosave();
+  renderAll();saveNow(true);
   $("#gridScroll").focus({preventScroll:true});
 }
 async function closeWorkbook(i){
-  const w=S.wbs[i];
-  if(w.dirty){
+  const w=S.wbs[i];if(!w)return;
+  if(i===S.activeWb&&S.editing)endEdit(true);
+  /* Autosave aktif: simpan dulu seketika, buku kerja bersih langsung tertutup. */
+  if(S.autosave&&w.dirty)saveNow(true);
+  const doClose=(keepRecent=true)=>{
+    const bisaDibukaLagi=keepRecent&&!(w.pristine&&!wbHasContent(w));
+    if(keepRecent)pushRecentWb(w);
+    undoMap.delete(w.id);redoMap.delete(w.id);
+    S.wbs.splice(i,1);
+    if(!S.wbs.length)S.wbs.push(newWorkbook("Buku Kerja1"));
+    S.activeWb=clamp(S.activeWb>i?S.activeWb-1:S.activeWb,0,S.wbs.length-1);
+    renderAll();
+    /* Menutup tab adalah tindakan eksplisit: keadaan tab + buku kerja
+       terakhir langsung disimpan agar refresh tidak menghidupkannya lagi. */
+    if(S.autosave)saveNow(true);else persistState();
+    toast(bisaDibukaLagi
+      ?"Buku kerja “"+w.name+"” ditutup. Bisa dibuka lagi dari File → Buka → Buku kerja terakhir."
+      :"Buku kerja “"+w.name+"” ditutup.");
+  };
+  if(w.dirty||!S.autosave){
     const choice=await new Promise(resolve=>{
-      openModal("Simpan perubahan?",
-        `<p>Perubahan pada <b>${esc(w.name)}</b> belum disimpan ke berkas. Simpan sebagai .xlsx sebelum menutup?</p>`,
+      openModal("Tutup buku kerja?",
+        `<p style="line-height:1.55;margin:0">“<b>${esc(w.name)}</b>” belum tersimpan otomatis${S.autosave?"":" (Simpan Otomatis mati)"}. Simpan dulu sebelum ditutup?</p>`,
         [{label:"Batal",onClick:c=>{c();resolve("cancel")}},
-         {label:"Jangan simpan",danger:true,onClick:c=>{c();resolve("discard")}},
-         {label:"Simpan",primary:true,onClick:c=>{c();resolve("save")}}],{sticky:true});
+         {label:"Tutup tanpa menyimpan",danger:true,onClick:c=>{c();resolve("discard")}},
+         {label:"Simpan & tutup",primary:true,onClick:c=>{c();resolve("save")}}],{sticky:true});
     });
     if(choice==="cancel")return;
-    if(choice==="save"){
-      const prev=S.activeWb;S.activeWb=i;
-      saveWorkbook("xlsx");
-      S.activeWb=prev;
-    }
+    if(choice==="discard"){doClose(false);return}
+    if(!S.autosave)setAutosave(true,{silent:true});
+    if(!saveNow(true))return; /* gagal simpan: jangan tutup, data jangan hilang */
+    doClose(true);
+    return;
   }
-  S.wbs.splice(i,1);
-  if(!S.wbs.length)S.wbs.push(newWorkbook());
-  S.activeWb=clamp(S.activeWb,0,S.wbs.length-1);
-  renderAll();scheduleAutosave();
+  doClose(true);
 }
 function findReplaceDialog(replaceMode){
   const{body}=openModal(replaceMode?"Ganti":"Temukan",`
@@ -5479,7 +5648,7 @@ function saveWorkbook(format="xlsx"){
     w.name.replace(/[\\/:*?"<>|]/g,"")+".xlsx");
   w.dirty=false;
   addVersion("Disimpan ke berkas",true);
-  updateSaveStatus();renderWbTabs();scheduleAutosave();
+  updateSaveStatus();renderWbTabs();saveNow(true);
   toast("Buku kerja disimpan sebagai "+w.name+".xlsx");
 }
 function openFilePicker(){
@@ -5499,8 +5668,9 @@ async function handleOpenFile(file){
       const rows=parseDelimited(text);
       rows.forEach((row,i)=>row.forEach((val,j)=>setCellRaw(w.sheets[0],i,j,val)));
       w.sheets[0].name="Sheet1";
+      w.pristine=false;
       S.wbs.push(w);S.activeWb=S.wbs.length-1;
-      renderAll();scheduleAutosave();
+      renderAll();saveNow(true);
       toast(file.name+" dibuka ("+rows.length+" baris)");
     }
     return;
@@ -5564,7 +5734,7 @@ async function handleOpenFile(file){
     const w=newWorkbook(name,sheets);
     w.dirty=false;
     S.wbs.push(w);S.activeWb=S.wbs.length-1;
-    renderAll();scheduleAutosave();
+    renderAll();saveNow(true);
     toast(file.name+" dibuka — "+sheets.length+" lembar");
   }catch(e){
     toast("Berkas tidak bisa dibuka: "+(e.message||e),4200);
@@ -5866,7 +6036,7 @@ function renderFileMain(){
       ${S.wbs.map((x,i)=>`<button type="button" class="recentItem" data-wb="${i}">
         <span class="fi">S</span><span class="grow" style="flex:1;text-align:left"><b>${esc(x.name)}</b>
         <span class="sub" style="display:block;color:var(--muted)">${x.sheets.length} lembar • diubah ${new Date(x.modified).toLocaleString("id-ID")}</span></span>
-        ${x.dirty?'<span class="sub">belum disimpan ke berkas</span>':""}</button>`).join("")}`;
+        <span class="sub">${x.dirty?"● belum tersimpan":"✓ tersimpan otomatis"}</span></button>`).join("")}`;
     main.querySelector("#fmNew").onclick=()=>{closeFile();newWorkbookUI()};
     main.querySelector("#fmOpen").onclick=()=>{closeFile();openFilePicker()};
     main.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{
@@ -5881,9 +6051,16 @@ function renderFileMain(){
       <div class="btnRow"><button type="button" class="btn primary" id="fmBrowse">Telusuri berkas…</button></div>
       <h3 style="font-size:17px;margin-top:26px">Buku kerja terbuka</h3>
       ${S.wbs.map((x,i)=>`<button type="button" class="recentItem" data-wb="${i}">
-        <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b></span></button>`).join("")}`;
+        <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
+        <span class="sub" style="display:block;color:var(--muted)">${x.dirty?"● belum tersimpan":"✓ tersimpan otomatis"}</span></span></button>`).join("")}
+      <h3 style="font-size:17px;margin-top:26px">Buku kerja terakhir</h3>
+      ${S.recentWbs.length?S.recentWbs.map((x,i)=>`<button type="button" class="recentItem" data-recent="${i}">
+        <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
+        <span class="sub" style="display:block;color:var(--muted)">${x.sheets.length} lembar${x.closedAt?" • ditutup "+new Date(x.closedAt).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""} — klik untuk membuka di tab baru</span></span></button>`).join("")
+        :`<p class="muted">Belum ada buku kerja terakhir. Buku kerja yang ditutup akan muncul di sini.</p>`}`;
     main.querySelector("#fmBrowse").onclick=()=>{closeFile();openFilePicker()};
     main.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{switchWorkbook(+b.dataset.wb);closeFile()});
+    main.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>{closeFile();reopenRecentWb(+b.dataset.recent)});
     return;
   }
   if(sec==="info"){
@@ -5951,11 +6128,13 @@ function renderFileMain(){
       <div class="btnRow"><button type="button" class="btn primary" id="optApply">Terapkan</button></div>
       </div>`;
     main.querySelector("#optApply").onclick=()=>{
-      S.autosave=main.querySelector("#optAutosave").checked;
+      const wantAutosave=main.querySelector("#optAutosave").checked;
       S.calcManual=main.querySelector("#optManual").checked;
       S.showFormulas=main.querySelector("#optFormulas").checked;
       setZoom(+main.querySelector("#optZoom").value||100);
-      updateSaveStatus();scheduleAutosave();
+      if(wantAutosave!==S.autosave)setAutosave(wantAutosave);
+      else if(wantAutosave)saveNow(true);
+      updateSaveStatus();
       toast("Opsi diterapkan");
     };
     return;
@@ -6632,10 +6811,16 @@ function initChrome(){
     };
     reader.readAsDataURL(file);
   });
+  $("#autosaveSwitch").onclick=()=>setAutosave(!S.autosave);
   addEventListener("beforeunload",e=>{
-    if(S.wbs.some(w=>w.dirty)&&!S.autosave){
+    if(S.autosave){flushAutosave();return}
+    if(S.wbs.some(w=>w.dirty)){
       e.preventDefault();e.returnValue="";
     }
+  });
+  addEventListener("pagehide",flushAutosave);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden")flushAutosave();
   });
 }
 /* ================= Uji mandiri ================= */
