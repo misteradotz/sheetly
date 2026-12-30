@@ -243,6 +243,68 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
 .checkLine input{width:18px;height:18px;accent-color:var(--accent)}
 .radioLine{display:flex;align-items:center;gap:9px;padding:6px 2px;cursor:pointer;min-height:34px}
 .radioLine input{width:17px;height:17px;accent-color:var(--accent)}
+/* ---------- Insert Function & Function Arguments ---------- */
+.fnListItem{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);background:#fff}
+.fnListItem:hover{background:var(--accent-softer)}
+.fnListItem.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.fnListItem b{min-width:112px;color:var(--accent-dark)}
+.fnListItem span{color:var(--muted);font-size:13px}
+.fnSyntax{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--accent-dark);word-break:break-word}
+.fnBox{border:1px solid var(--line);border-radius:8px;padding:14px 16px 8px;margin-top:10px;position:relative}
+.fnBoxName{position:absolute;top:-11px;left:12px;background:#fff;padding:0 7px;font-weight:700;letter-spacing:.03em}
+.fnArgRow{display:grid;grid-template-columns:148px minmax(0,1fr) 132px;gap:10px;align-items:center;margin-bottom:9px}
+.fnArgRow label{text-align:right;font-size:13.5px;line-height:1.2}
+.fnArgRow label.req{font-weight:700}
+.fnArgRow label .opt{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.fnArgInput{display:flex;min-width:0}
+.fnArgInput input{flex:1;min-width:0;border:1px solid var(--line);border-right:0;border-radius:5px 0 0 5px;padding:7px 9px;min-height:36px;background:#fff}
+.fnArgInput input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.fnArgRow.err .fnArgInput input{border-color:var(--danger);background:#fdf2f3}
+.fnPickBtn{flex:0 0 38px;border:1px solid var(--line);border-radius:0 5px 5px 0;background:#f7f7f7;display:grid;place-items:center;color:var(--accent-dark)}
+.fnPickBtn:hover{background:var(--accent-softer)}
+.fnPickBtn svg{width:19px;height:19px}
+.fnArgVal{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnHelp{background:var(--accent-softer);border-radius:7px;padding:10px 12px;line-height:1.5;margin-top:12px}
+.fnResult{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line-soft);margin-top:14px;padding-top:11px}
+.fnResult .res{font-weight:700}
+.fnResult .formula{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--muted);word-break:break-all;text-align:right}
+#fnPickBar{display:none;align-items:center;gap:10px}
+#fnPickBar .lbl{font-weight:700;white-space:nowrap}
+#fnPickBar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:5px;padding:8px 10px;min-height:38px;background:#fffdf5}
+#modalWrap.picking{background:transparent;place-items:start center;padding-top:12px;pointer-events:none}
+#modalWrap.picking #modal{pointer-events:auto;width:min(580px,96vw)}
+#modalWrap.picking #modalHead,#modalWrap.picking #modalFoot,#modalWrap.picking #fnArgsMain{display:none}
+#modalWrap.picking #fnPickBar{display:flex}
+#modalWrap.picking #modalBody{padding:12px 14px}
+@media (max-width:600px){
+  .fnArgRow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label val" "input input";row-gap:3px}
+  .fnArgRow label{grid-area:label;text-align:left}
+  .fnArgRow label .opt{display:inline;margin-left:5px}
+  .fnArgInput{grid-area:input}
+  .fnArgVal{grid-area:val;text-align:right;max-width:38vw}
+  .fnListItem b{min-width:96px}
+  .fnResult .formula{margin-left:0;text-align:left}
+}
+/* ---------- Dialog simpan perubahan (tutup buku kerja) ---------- */
+#modal.saveChanges{background:#595959;color:#fff}
+#modal.saveChanges #modalHead{padding:22px 24px 4px}
+#modal.saveChanges #modalHead h2{color:#fff;font-size:20px;font-weight:600}
+#modal.saveChanges #modalClose{color:#fff}
+#modal.saveChanges #modalBody{padding:6px 24px 8px}
+#modal.saveChanges #modalFoot{background:#595959;border-top:0;padding:14px 24px 22px}
+#modal.saveChanges #modalFoot .btn{min-width:104px;background:#f3f2f1;color:#201f1e;border-color:transparent}
+#modal.saveChanges #modalFoot .btn.primary{background:var(--accent);color:#fff}
+#modal.saveChanges #modalFoot .btn.primary:hover{background:var(--accent-dark)}
+.scIntro{margin:0 0 18px;line-height:1.55;color:#f3f2f1}
+.scLabel{display:block;color:#fff;font-size:13px;margin:0 0 6px}
+.scNameRow{display:flex;align-items:center;background:#3b3a39;border:1px solid #8a8886;border-radius:2px;padding:0 10px}
+.scNameRow input{flex:1;min-width:0;background:transparent;border:0;color:#fff;min-height:40px;padding:6px 0;outline:none}
+.scNameRow span{color:#d2d0ce}
+.scLoc{display:flex;align-items:center;gap:12px;background:#e1dfdd;color:#201f1e;border-radius:2px;padding:10px 12px}
+.scLoc svg{width:26px;height:26px;color:#c19c00;flex:0 0 auto}
+.scLoc .grow{flex:1;min-width:0}
+.scLoc b{display:block;font-weight:600}
+.scLoc .sub{font-size:12.5px;color:#605e5c}
 #toast{position:fixed;left:50%;bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(16px);background:#2b2b2b;color:#fff;border-radius:7px;padding:10px 18px;font-size:14px;box-shadow:var(--shadow);z-index:400;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -338,7 +400,7 @@ table.grid td .filterBtn.on{background:var(--accent);color:#fff;border-color:var
 
   <div id="formulaBar">
     <input id="nameBox" value="A1" aria-label="Kotak nama" spellcheck="false" title="Kotak nama — ketik alamat sel, rentang, atau nama rentang">
-    <button id="fxBtn" title="Sisipkan fungsi" aria-label="Sisipkan fungsi">fx</button>
+    <button id="fxBtn" title="Insert Function — sisipkan fungsi" aria-label="Insert Function — sisipkan fungsi">fx</button>
     <input id="formulaInput" aria-label="Bilah formula" spellcheck="false" placeholder="">
   </div>
 
@@ -626,15 +688,25 @@ function newWorkbook(name,sheets){
     name="Buku Kerja"+n;wbSeq=n+1;
   }
   const w={id:uid(),name,sheets:sheets&&sheets.length?sheets:[newSheet("Sheet1")],
-    activeSheet:0,zoom:100,dirty:false,pristine:!(sheets&&sheets.length),savedAt:null,
+    activeSheet:0,zoom:100,dirty:false,unsaved:false,pristine:!(sheets&&sheets.length),savedAt:null,
     names:{},protected:false,created:Date.now(),modified:Date.now(),versions:[]};
   sheetSeq=Math.max(sheetSeq,w.sheets.length+1);
   return w;
 }
 const S={wbs:[],activeWb:0,tab:"Home",mode:"edit",editing:false,editCell:null,clipboard:null,formatPainter:null,
   showFormulas:false,trace:new Set(),calcManual:false,autosave:true,drawer:null,selectedObj:null,fileSection:"home",
-  lastSavedAt:null,recentWbs:[],saveFailed:false,quotaWarned:false,fnIndex:0,recentFns:[],watch:[],showComments:true,drawTool:null,pen:{name:'Pena hitam',color:'#1a1a1a',width:2.6,opacity:1},inkSel:new Set()};
+  lastSavedAt:null,recentWbs:[],saveFailed:false,quotaWarned:false,fnIndex:0,recentFns:[],fnPick:null,watch:[],showComments:true,drawTool:null,pen:{name:'Pena hitam',color:'#1a1a1a',width:2.6,opacity:1},inkSel:new Set()};
 const undoMap=new Map(), redoMap=new Map();
+/* Potret keadaan terakhir yang tersimpan ke file .xlsx, per buku kerja.
+   Autosave lokal tidak menghapus status "belum disimpan ke file";
+   potret ini dipakai bila pengguna memilih Don't Save saat menutup. */
+const savedSnapshots=new Map();
+function captureSavedSnapshot(w){
+  if(!w)return;
+  const copy=clone(w);
+  delete copy.versions;delete copy.dirty;delete copy.unsaved;
+  savedSnapshots.set(w.id,copy);
+}
 const wb=()=>S.wbs[S.activeWb];
 const sh=()=>wb().sheets[wb().activeSheet];
 const sel=()=>sh().sel;
@@ -1149,7 +1221,7 @@ function pushUndo(){
 }
 function restoreSnapshot(json){
   const idx=S.activeWb;const data=JSON.parse(json);
-  data.dirty=true;S.wbs[idx]=data;
+  data.dirty=true;data.unsaved=true;S.wbs[idx]=data;
   renderAll();scheduleAutosave();
 }
 function doUndo(){
@@ -1166,7 +1238,7 @@ function doRedo(){
 }
 function markDirty(){
   const w=wb();if(!w)return;
-  w.dirty=true;w.pristine=false;w.modified=Date.now();
+  w.dirty=true;w.unsaved=true;w.pristine=false;w.modified=Date.now();
   updateSaveStatus();renderWbTabs();scheduleAutosave();
 }
 function afterChange(renderRibbonToo=false){
@@ -1280,7 +1352,7 @@ function wbHasContent(w){
 function pushRecentWb(w){
   if(!w||(w.pristine&&!wbHasContent(w)))return;
   const copy=clone(w);
-  copy.versions=[];delete copy.dirty;copy.closedAt=Date.now();
+  copy.versions=[];delete copy.dirty;delete copy.unsaved;copy.closedAt=Date.now();
   const contentKey=x=>x.name+"|"+JSON.stringify(x.sheets.map(s=>({...s,id:undefined})));
   S.recentWbs=(S.recentWbs||[]).filter(r=>contentKey(r)!==contentKey(copy));
   S.recentWbs.unshift(copy);
@@ -1290,14 +1362,15 @@ function reopenRecentWb(idx){
   const r=(S.recentWbs||[])[idx];if(!r)return;
   if(S.editing)endEdit(true);
   const copy=clone(r);
-  copy.id=uid();copy.dirty=false;copy.pristine=false;delete copy.closedAt;
+  copy.id=uid();copy.dirty=false;copy.unsaved=false;copy.pristine=false;delete copy.closedAt;
   copy.sheets.forEach(s=>{s.id=uid()});
+  captureSavedSnapshot(copy);
   S.wbs.push(copy);S.activeWb=S.wbs.length-1;
   renderAll();saveNow(true);
   toast("Buku kerja “"+copy.name+"” dibuka di tab baru.");
 }
-function addVersion(label,silent=false){
-  const w=wb();
+function addVersion(label,silent=false,target=null){
+  const w=target||wb();
   const snap=JSON.stringify(serializeWb({...w,versions:[]}));
   if(w.versions.length&&w.versions[0].snap===snap)return;
   w.versions.unshift({at:Date.now(),label,snap});
@@ -1326,7 +1399,8 @@ function normalizeSavedWb(w,savedAt,seenIds){
   w.modified=w.modified||w.created;
   w.savedAt=w.savedAt||savedAt||null;
   w.pristine=!!w.pristine;
-  w.dirty=false; /* datang dari simpanan lokal = sudah tersimpan */
+  w.unsaved=!!w.unsaved; /* perubahan yang belum disimpan ke file .xlsx */
+  w.dirty=false; /* datang dari simpanan lokal = sudah tersimpan lokal */
   return w;
 }
 function loadAutosave(){
@@ -1883,6 +1957,7 @@ function setSel(r,c,r2,c2,scroll=true){
   sheet.sel={r,c,r2:r2===undefined?r:r2,c2:c2===undefined?c:c2};
   S.trace.clear();
   renderGrid();renderFormulaBar();renderStatus();syncRibbon();
+  if(S.fnPick)S.fnPick();
   if(scroll)scrollToCell(r,c);
 }
 function scrollToCell(r,c){
@@ -3375,11 +3450,7 @@ function autoSumMenu(b){
 function functionCatMenu(b,names){
   menuAt(b,names.map(n=>({label:n+" — "+(FN_INFO[n]||""),action:()=>insertFunction(n)})));
 }
-function insertFunction(name){
-  S.recentFns=[name,...S.recentFns.filter(x=>x!==name)].slice(0,10);
-  const a=sel();
-  startEdit(a.r,a.c,"="+name+"(",false);
-}
+/* insertFunction didefinisikan di bagian Insert Function & Function Arguments. */
 function freezeMenu(b){
   const a=sel();
   menuAt(b,[
@@ -3897,26 +3968,732 @@ function inkToMath(){
 }
 
 /* ================= Dialog data & formula ================= */
+/* ================= Insert Function & Function Arguments =================
+   Alur seperti Excel: Insert Function (cari/kategori/daftar) lalu
+   Function Arguments (kolom tiap argumen, tombol pilih rentang,
+   nilai tiap argumen, hasil rumus langsung, OK/Cancel).
+   Metadata argumen tersedia untuk semua fungsi di FN_INFO. */
+const FN_CATEGORIES=[
+  ["all","Semua",null],
+  ["recent","Terbaru digunakan",null],
+  ["financial","Keuangan (Financial)",["PMT","FV","PV","RATE","NPER","NPV"]],
+  ["logical","Logika (Logical)",["IF","IFS","AND","OR","NOT","IFERROR","TRUE","FALSE"]],
+  ["text","Teks (Text)",["LEFT","RIGHT","MID","LEN","UPPER","LOWER","PROPER","TRIM","TEXTJOIN","CONCAT","TEXT","VALUE","REPT","SUBSTITUTE","FIND","SEARCH"]],
+  ["datetime","Tanggal & Waktu",["TODAY","NOW","DATE","DAY","MONTH","YEAR","HOUR","MINUTE","SECOND","WEEKDAY"]],
+  ["lookup","Pencarian & Referensi",["VLOOKUP","HLOOKUP","INDEX","MATCH","XLOOKUP","ROW","COLUMN"]],
+  ["math","Matematika & Trigonometri",["SUM","PRODUCT","SUMPRODUCT","SUBTOTAL","ROUND","ROUNDUP","ROUNDDOWN","ABS","SQRT","POWER","MOD","INT","SIN","COS","TAN","PI","LOG","LOG10","LN","EXP","CEILING","FLOOR","RAND"]],
+  ["stats","Statistik & Lainnya",["AVERAGE","MIN","MAX","COUNT","COUNTA","COUNTBLANK","COUNTIF","SUMIF","AVERAGEIF","COUNTIFS","SUMIFS","LARGE","SMALL","MEDIAN","STDEV","ISBLANK","ISNUMBER","ISTEXT","ISERROR"]],
+];
+/* Spesifikasi argumen: [label, penjelasan, jenis, opsional?]
+   a = argumen tetap, r = argumen berulang (Number1, Number2, ...),
+   rp = pasangan berulang (Criteria_range1/Criteria1, ...). */
+const FN_ARGS={
+  SUM:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang yang ingin dijumlahkan.","number"],init:2},
+  AVERAGE:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang yang rata-ratanya ingin dihitung.","number"],init:2},
+  MIN:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang; nilai terkecilnya yang diambil.","number"],init:2},
+  MAX:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang; nilai terbesarnya yang diambil.","number"],init:2},
+  COUNT:{r:["Value","value1;value2;... adalah 1 sampai 255 argumen; hanya sel berisi angka atau tanggal yang dihitung.","any"],init:2},
+  COUNTA:{r:["Value","value1;value2;... adalah 1 sampai 255 argumen; semua sel yang tidak kosong dihitung.","any"],init:2},
+  COUNTBLANK:{a:[["Range","Rentang sel yang sel kosongnya ingin dihitung.","range"]]},
+  IF:{a:[["Logical_test","Kondisi yang diuji, mis. B2>=75. Hasilnya harus BENAR atau SALAH.","logical"],
+         ["Value_if_true","Nilai yang dikembalikan bila kondisi BENAR. Teks boleh ditulis tanpa tanda kutip, mis. Lulus.","any",1],
+         ["Value_if_false","Nilai yang dikembalikan bila kondisi SALAH, mis. Remedial.","any",1]]},
+  IFS:{rp:[["Logical_test","Kondisi yang diuji berurutan, mis. B2>=90.","logical"],
+           ["Value_if_true","Nilai yang dikembalikan bila kondisi pasangannya BENAR.","any"]],initPairs:2},
+  AND:{r:["Logical","logical1;logical2;... adalah kondisi yang semuanya harus BENAR agar hasilnya BENAR.","logical"],init:2},
+  OR:{r:["Logical","logical1;logical2;... adalah kondisi; hasilnya BENAR bila salah satu saja BENAR.","logical"],init:2},
+  NOT:{a:[["Logical","Kondisi yang nilainya dibalik: BENAR menjadi SALAH dan sebaliknya.","logical"]]},
+  IFERROR:{a:[["Value","Rumus atau nilai yang diperiksa, mis. A2/B2.","any"],
+              ["Value_if_error","Nilai pengganti bila Value menghasilkan galat, mis. 0 atau \"-\" .","any"]]},
+  COUNTIF:{a:[["Range","Rentang sel yang dihitung.","range"],
+              ["Criteria","Kriteria hitungan, mis. >1000, Lulus, atau \"*kata*\".","criteria"]]},
+  SUMIF:{a:[["Range","Rentang yang diuji dengan kriteria.","range"],
+            ["Criteria","Kriteria, mis. Januari atau >1000.","criteria"],
+            ["Sum_range","Rentang angka yang dijumlahkan bila kriteria terpenuhi. Kosongkan bila sama dengan Range.","range",1]]},
+  AVERAGEIF:{a:[["Range","Rentang yang diuji dengan kriteria.","range"],
+                ["Criteria","Kriteria, mis. Januari atau >=75.","criteria"],
+                ["Average_range","Rentang angka yang dirata-rata bila kriteria terpenuhi. Kosongkan bila sama dengan Range.","range",1]]},
+  COUNTIFS:{rp:[["Criteria_range","Rentang yang diuji dengan kriteria pasangannya.","range"],
+                ["Criteria","Kriteria untuk rentang pasangannya, mis. >1000.","criteria"]],initPairs:2},
+  SUMIFS:{a:[["Sum_range","Rentang angka yang dijumlahkan bila semua kriteria terpenuhi.","range"]],
+          rp:[["Criteria_range","Rentang yang diuji dengan kriteria pasangannya.","range"],
+              ["Criteria","Kriteria untuk rentang pasangannya, mis. Januari.","criteria"]],initPairs:2},
+  VLOOKUP:{a:[["Lookup_value","Nilai yang dicari di kolom pertama tabel, mis. A2.","any"],
+              ["Table_array","Tabel pencarian, mis. Data!A2:C100.","range"],
+              ["Col_index_num","Nomor kolom dalam tabel yang nilainya diambil (kolom pertama = 1).","number"],
+              ["Range_lookup","FALSE untuk kecocokan persis (paling umum), TRUE untuk kecocokan terdekat.","logical",1]]},
+  HLOOKUP:{a:[["Lookup_value","Nilai yang dicari di baris pertama tabel, mis. A2.","any"],
+              ["Table_array","Tabel pencarian, mis. A1:F5.","range"],
+              ["Row_index_num","Nomor baris dalam tabel yang nilainya diambil (baris pertama = 1).","number"],
+              ["Range_lookup","FALSE untuk kecocokan persis (paling umum), TRUE untuk kecocokan terdekat.","logical",1]]},
+  INDEX:{a:[["Array","Rentang atau tabel sumber, mis. B2:B100.","range"],
+            ["Row_num","Nomor baris dalam rentang yang nilainya diambil.","number"],
+            ["Column_num","Nomor kolom dalam rentang, bila rentangnya lebih dari satu kolom.","number",1]]},
+  MATCH:{a:[["Lookup_value","Nilai yang dicari posisinya.","any"],
+            ["Lookup_array","Rentang satu baris atau satu kolom tempat mencari.","range"],
+            ["Match_type","0 = kecocokan persis, 1 = nilai terbesar yang <= Lookup_value, -1 = nilai terkecil yang >= Lookup_value.","number",1]]},
+  XLOOKUP:{a:[["Lookup_value","Nilai yang dicari.","any"],
+              ["Lookup_array","Rentang tempat mencari nilai.","range"],
+              ["Return_array","Rentang pasangan yang nilainya dikembalikan.","range"],
+              ["If_not_found","Nilai yang dikembalikan bila tidak ditemukan, mis. Tidak ada.","any",1]]},
+  LEFT:{a:[["Text","Teks atau sel berisi teks.","text"],
+           ["Num_chars","Jumlah karakter yang diambil dari kiri. Bawaan 1.","number",1]]},
+  RIGHT:{a:[["Text","Teks atau sel berisi teks.","text"],
+            ["Num_chars","Jumlah karakter yang diambil dari kanan. Bawaan 1.","number",1]]},
+  MID:{a:[["Text","Teks atau sel berisi teks.","text"],
+          ["Start_num","Posisi karakter pertama yang diambil (karakter pertama = 1).","number"],
+          ["Num_chars","Jumlah karakter yang diambil.","number"]]},
+  LEN:{a:[["Text","Teks yang panjang karakternya dihitung.","text"]]},
+  UPPER:{a:[["Text","Teks yang diubah menjadi huruf besar semua.","text"]]},
+  LOWER:{a:[["Text","Teks yang diubah menjadi huruf kecil semua.","text"]]},
+  PROPER:{a:[["Text","Teks yang huruf awal tiap katanya dibuat besar.","text"]]},
+  TRIM:{a:[["Text","Teks yang spasi berlebihnya dibersihkan.","text"]]},
+  TEXTJOIN:{a:[["Delimiter","Pemisah antar teks, mis. \", \" atau \" - \".","text"],
+               ["Ignore_empty","TRUE untuk melewati sel kosong, FALSE untuk tetap menyertakannya.","logical"]],
+            r:["Text","text1;text2;... adalah teks atau rentang teks yang digabungkan.","any"],init:1},
+  CONCAT:{r:["Text","text1;text2;... adalah teks atau rentang teks yang digabungkan tanpa pemisah.","any"],init:2},
+  TEXT:{a:[["Value","Angka atau tanggal yang diformat menjadi teks.","any"],
+           ["Format_text","Kode format, mis. \"#,##0\", \"0.00\", \"0%\", atau \"dd/mm/yyyy\".","text"]]},
+  TODAY:{a:[]},
+  NOW:{a:[]},
+  DATE:{a:[["Year","Tahun, mis. 2026.","number"],
+           ["Month","Bulan 1 sampai 12.","number"],
+           ["Day","Tanggal 1 sampai 31.","number"]]},
+  DAY:{a:[["Serial_number","Tanggal yang diambil angka tanggalnya, mis. A1.","date"]]},
+  MONTH:{a:[["Serial_number","Tanggal yang diambil angka bulannya (1-12), mis. A1.","date"]]},
+  YEAR:{a:[["Serial_number","Tanggal yang diambil tahunnya, mis. A1.","date"]]},
+  ROUND:{a:[["Number","Angka yang dibulatkan.","number"],
+            ["Num_digits","Jumlah angka di belakang koma. 0 = bilangan bulat, negatif membulatkan ke puluhan/ratusan.","number"]]},
+  ROUNDUP:{a:[["Number","Angka yang dibulatkan ke atas (menjauhi nol).","number"],
+              ["Num_digits","Jumlah angka di belakang koma.","number"]]},
+  ROUNDDOWN:{a:[["Number","Angka yang dibulatkan ke bawah (mendekati nol).","number"],
+                ["Num_digits","Jumlah angka di belakang koma.","number"]]},
+  ABS:{a:[["Number","Angka yang diambil nilai mutlaknya (selalu positif).","number"]]},
+  SQRT:{a:[["Number","Angka yang dihitung akar kuadratnya. Tidak boleh negatif.","number"]]},
+  POWER:{a:[["Number","Bilangan pokok.","number"],
+            ["Power","Pangkat, mis. 2 untuk kuadrat.","number"]]},
+  MOD:{a:[["Number","Angka yang dibagi.","number"],
+          ["Divisor","Pembagi; hasilnya adalah sisa bagi.","number"]]},
+  INT:{a:[["Number","Angka yang dibulatkan ke bawah ke bilangan bulat terdekat.","number"]]},
+  PRODUCT:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang yang dikalikan.","number"],init:2},
+  SUBTOTAL:{a:[["Function_num","Kode fungsi: 1 rata-rata, 2 hitung angka, 3 hitung isi, 4 maksimum, 5 minimum, 9 jumlah.","number"]],
+            r:["Ref","ref1;ref2;... adalah rentang yang dihitung; subtotal lain di dalamnya diabaikan.","range"],init:1},
+  SUMPRODUCT:{r:["Array","array1;array2;... adalah rentang-rentang berukuran sama yang dikalikan sepasang-sepasang lalu dijumlahkan.","range"],init:2},
+  LARGE:{a:[["Array","Rentang angka.","range"],
+            ["K","Urutan dari terbesar: 1 = terbesar, 2 = terbesar kedua, dan seterusnya.","number"]]},
+  SMALL:{a:[["Array","Rentang angka.","range"],
+            ["K","Urutan dari terkecil: 1 = terkecil, 2 = terkecil kedua, dan seterusnya.","number"]]},
+  MEDIAN:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang; nilai tengahnya yang diambil.","number"],init:2},
+  STDEV:{r:["Number","number1;number2;... adalah 1 sampai 255 angka atau rentang contoh untuk simpangan baku.","number"],init:2},
+  VALUE:{a:[["Text","Teks yang berisi angka, mis. \"1500\", yang diubah menjadi angka.","text"]]},
+  ISBLANK:{a:[["Value","Sel atau nilai yang diperiksa apakah kosong.","any"]]},
+  ISNUMBER:{a:[["Value","Sel atau nilai yang diperiksa apakah angka.","any"]]},
+  ISTEXT:{a:[["Value","Sel atau nilai yang diperiksa apakah teks.","any"]]},
+  ISERROR:{a:[["Value","Rumus atau nilai yang diperiksa apakah menghasilkan galat.","any"]]},
+  TRUE:{a:[]},
+  FALSE:{a:[]},
+  ROW:{a:[["Reference","Sel yang diambil nomor barisnya. Kosongkan untuk baris sel ini.","range",1]]},
+  COLUMN:{a:[["Reference","Sel yang diambil nomor kolomnya. Kosongkan untuk kolom sel ini.","range",1]]},
+  RAND:{a:[]},
+  REPT:{a:[["Text","Teks yang diulang.","text"],
+           ["Number_times","Berapa kali teks diulang.","number"]]},
+  SUBSTITUTE:{a:[["Text","Teks asal.","text"],
+                 ["Old_text","Bagian teks yang diganti.","text"],
+                 ["New_text","Teks penggantinya.","text"],
+                 ["Instance_num","Hanya ganti kemunculan keberapa ini. Kosongkan untuk mengganti semua.","number",1]]},
+  FIND:{a:[["Find_text","Teks yang dicari posisinya (peka huruf besar/kecil).","text"],
+           ["Within_text","Teks tempat mencari.","text"],
+           ["Start_num","Mulai mencari dari karakter keberapa. Bawaan 1.","number",1]]},
+  SEARCH:{a:[["Find_text","Teks yang dicari posisinya (tidak peka huruf besar/kecil).","text"],
+             ["Within_text","Teks tempat mencari.","text"],
+             ["Start_num","Mulai mencari dari karakter keberapa. Bawaan 1.","number",1]]},
+  HOUR:{a:[["Serial_number","Waktu yang diambil jamnya (0-23), mis. A1.","date"]]},
+  MINUTE:{a:[["Serial_number","Waktu yang diambil menitnya (0-59), mis. A1.","date"]]},
+  SECOND:{a:[["Serial_number","Waktu yang diambil detiknya (0-59), mis. A1.","date"]]},
+  WEEKDAY:{a:[["Serial_number","Tanggal yang dicari harinya: hasil 1 = Minggu sampai 7 = Sabtu.","date"]]},
+  PMT:{a:[["Rate","Suku bunga per periode, mis. 1% atau 0,01 untuk 1% per bulan.","number"],
+          ["Nper","Jumlah total periode pembayaran, mis. 12 untuk 12 bulan.","number"],
+          ["Pv","Nilai pinjaman saat ini (pokok).","number"],
+          ["Fv","Nilai masa depan setelah pembayaran terakhir. Bawaan 0 (lunas).","number",1]]},
+  FV:{a:[["Rate","Suku bunga per periode, mis. 0,01 untuk 1% per bulan.","number"],
+         ["Nper","Jumlah total periode.","number"],
+         ["Pmt","Pembayaran tetap tiap periode.","number"],
+         ["Pv","Nilai sekarang. Bawaan 0.","number",1]]},
+  PV:{a:[["Rate","Suku bunga per periode, mis. 0,01 untuk 1% per bulan.","number"],
+         ["Nper","Jumlah total periode.","number"],
+         ["Pmt","Pembayaran tetap tiap periode.","number"],
+         ["Fv","Nilai masa depan. Bawaan 0.","number",1]]},
+  RATE:{a:[["Nper","Jumlah total periode pembayaran.","number"],
+           ["Pmt","Pembayaran tetap tiap periode.","number"],
+           ["Pv","Nilai sekarang (pokok pinjaman).","number"],
+           ["Fv","Nilai masa depan. Bawaan 0 (lunas).","number",1]]},
+  NPER:{a:[["Rate","Suku bunga per periode, mis. 0,01 untuk 1% per bulan.","number"],
+           ["Pmt","Pembayaran tetap tiap periode.","number"],
+           ["Pv","Nilai sekarang (pokok pinjaman).","number"],
+           ["Fv","Nilai masa depan. Bawaan 0 (lunas).","number",1]]},
+  NPV:{a:[["Rate","Tingkat diskonto per periode, mis. 0,1 untuk 10%.","number"]],
+       r:["Value","value1;value2;... adalah arus kas tiap periode, berurutan dari periode pertama.","number"],init:2},
+  SIN:{a:[["Number","Sudut dalam radian.","number"]]},
+  COS:{a:[["Number","Sudut dalam radian.","number"]]},
+  TAN:{a:[["Number","Sudut dalam radian.","number"]]},
+  PI:{a:[]},
+  LOG:{a:[["Number","Angka positif yang dihitung logaritmanya.","number"],
+          ["Base","Basis logaritma. Bawaan 10.","number",1]]},
+  LOG10:{a:[["Number","Angka positif yang dihitung logaritma basis 10-nya.","number"]]},
+  LN:{a:[["Number","Angka positif yang dihitung logaritma naturalnya (basis e).","number"]]},
+  EXP:{a:[["Number","Pangkat untuk konstanta e, mis. 1 menghasilkan e.","number"]]},
+  CEILING:{a:[["Number","Angka yang dibulatkan ke atas ke kelipatan terdekat.","number"],
+              ["Significance","Kelipatannya, mis. 1000 untuk membulatkan ke ribuan. Bawaan 1.","number",1]]},
+  FLOOR:{a:[["Number","Angka yang dibulatkan ke bawah ke kelipatan terdekat.","number"],
+            ["Significance","Kelipatannya, mis. 1000 untuk membulatkan ke ribuan. Bawaan 1.","number",1]]},
+};
+const FN_ARG_TYPE={number:"angka",range:"rentang",text:"teks",logical:"logika",any:"nilai",criteria:"kriteria",date:"tanggal"};
+const fnArgSpec=name=>FN_ARGS[name]||{a:[["Value","Nilai argumen fungsi ini.","any"]]};
+function fnSyntax(name){
+  const spec=fnArgSpec(name),parts=[];
+  (spec.a||[]).forEach(s=>parts.push(s[3]?"["+s[0].toLowerCase()+"]":s[0].toLowerCase()));
+  if(spec.r)parts.push(spec.r[0].toLowerCase()+"1","["+spec.r[0].toLowerCase()+"2]","...");
+  if(spec.rp)parts.push(spec.rp[0][0].toLowerCase()+"1",spec.rp[1][0].toLowerCase()+"1",
+    "["+spec.rp[0][0].toLowerCase()+"2]","["+spec.rp[1][0].toLowerCase()+"2]","...");
+  return name+"("+parts.join(";")+")";
+}
+const quoteFnText=t=>'"'+String(t).replace(/"/g,'""')+'"';
+const sheetRefPrefix=name=>/^[A-Za-z0-9_]+$/.test(name)?name+"!":"'"+String(name).replace(/'/g,"''")+"'!";
+function isFnRefLike(t){
+  return /^[A-Za-z_][A-Za-z0-9_.]*\s*\(/.test(t)||
+    /^(?:'[^']+'|[A-Za-z0-9_]+)!/.test(t)||
+    !!parseRangeStr(t)||
+    !!(wb()&&wb().names&&wb().names[t.toUpperCase()]);
+}
+/* Isian kolom argumen dinormalkan menjadi potongan rumus yang sah:
+   teks polos diberi tanda kutip, kriteria >1000 menjadi ">1000",
+   angka 1,5 menjadi 1.5, tanggal 30/12/2026 menjadi DATE(2026;12;30). */
+function normalizeFnArg(raw,kind){
+  let t=String(raw??"").trim();
+  if(!t)return "";
+  if(t.startsWith("="))t=t.slice(1).trim();
+  if(!t)return "";
+  if(/^".*"$/.test(t))return t;
+  if(/^(TRUE|BENAR)$/i.test(t))return "TRUE";
+  if(/^(FALSE|SALAH)$/i.test(t))return "FALSE";
+  if(kind==="date"||kind==="any"){
+    const dm=/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(t);
+    if(dm)return `DATE(${+dm[3]};${+dm[2]};${+dm[1]})`;
+    const im=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if(im)return `DATE(${+im[1]};${+im[2]};${+im[3]})`;
+    if(kind==="date"&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(t))return quoteFnText(t);
+  }
+  if(kind==="criteria"){
+    if(isFnRefLike(t))return t;
+    const n=parseNumberID(t);
+    if(n!==null&&/^-?[\d.,]+$/.test(t))return String(n);
+    return quoteFnText(t);
+  }
+  if(kind==="number"){
+    const rp=/^Rp\s*(-?[\d.,]+)$/i.exec(t);
+    if(rp){const n=parseNumberID(rp[1]);if(n!==null)return String(n)}
+    if(/^-?[\d.,]+%$/.test(t))return t.replace(",",".");
+    if(/^-?[\d.,]+$/.test(t)){const n=parseNumberID(t);if(n!==null)return String(n)}
+    return t;
+  }
+  if(kind==="range"||kind==="logical")return t;
+  /* text / any / date: referensi, nama, panggilan fungsi, angka, dan
+     ungkapan yang diawali referensi/angka dibiarkan; teks polos dikutip. */
+  if(isFnRefLike(t))return t;
+  if(/^-?[\d.,]+%?$/.test(t)){
+    if(kind==="text"&&!/^-?\d+$/.test(t))return quoteFnText(t);
+    const n=parseNumberID(t.replace(/%$/,""));
+    return n!==null?String(n)+(t.endsWith("%")?"%":""):t;
+  }
+  if(/^[("']/.test(t))return t;
+  if(/^\$?[A-Za-z]{1,3}\$?\d+\s*[+\-*/^&<>=]/.test(t))return t;
+  return quoteFnText(t);
+}
+function buildFnFormula(name,args){
+  const trimmed=[...args];
+  while(trimmed.length&&trimmed[trimmed.length-1]==="")trimmed.pop();
+  return "="+name+"("+trimmed.join(";")+")";
+}
+function splitFnArgs(inner){
+  const parts=[];let depth=0,inStr=false,cur="";
+  for(let i=0;i<inner.length;i++){
+    const ch=inner[i];
+    if(inStr){
+      cur+=ch;
+      if(ch==='"'){if(inner[i+1]==='"'){cur+=inner[++i]}else inStr=false}
+      continue;
+    }
+    if(ch==='"'){inStr=true;cur+=ch;continue}
+    if(ch==="(")depth++;
+    if(ch===")")depth--;
+    if(depth===0&&(ch===";"||ch===",")){parts.push(cur.trim());cur="";continue}
+    cur+=ch;
+  }
+  if(cur.trim()!==""||parts.length)parts.push(cur.trim());
+  return parts;
+}
+/* Bila sel berisi satu panggilan fungsi utuh, mis. =AVERAGE(B2:B5),
+   kembalikan nama + argumennya agar dialog terisi seperti Excel. */
+function parseSingleFunctionCall(raw){
+  const t=String(raw||"").trim();
+  const m=/^=\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\(/.exec(t);
+  if(!m)return null;
+  const open=t.indexOf("(",m[0].length-1);
+  let depth=0,inStr=false;
+  for(let i=open;i<t.length;i++){
+    const ch=t[i];
+    if(inStr){
+      if(ch==='"'){if(t[i+1]==='"')i++;else inStr=false}
+      continue;
+    }
+    if(ch==='"')inStr=true;
+    else if(ch==="(")depth++;
+    else if(ch===")"){
+      depth--;
+      if(depth===0){
+        if(t.slice(i+1).trim()!=="")return null;
+        const inner=t.slice(open+1,i);
+        return{name:m[1].toUpperCase(),args:inner.trim()===""?[]:splitFnArgs(inner)};
+      }
+    }
+  }
+  return null;
+}
+function fnTargetContext(){
+  const a=sel(),sheet=sh(),cell=getCell(sheet,a.r,a.c);
+  let ctx;
+  if(S.editing&&S.editCell){
+    const ed=$("#cellEditor"),val=ed.value;
+    const start=ed.selectionStart??val.length,end=ed.selectionEnd??start;
+    ctx={mode:"edit",r:S.editCell.r,c:S.editCell.c,sheetName:sheet.name,
+      sheetIndex:wb().activeSheet,before:val.slice(0,start),after:val.slice(end),
+      original:val,cursor:start};
+    endEdit(false);
+  }else{
+    const fi=$("#formulaInput"),raw=cell?cell.v||"":"";
+    if(fi.value.trim().startsWith("=")&&fi.value!==raw){
+      const start=fi.selectionStart??fi.value.length,end=fi.selectionEnd??start;
+      ctx={mode:"formulaBar",r:a.r,c:a.c,sheetName:sheet.name,
+        sheetIndex:wb().activeSheet,before:fi.value.slice(0,start),
+        after:fi.value.slice(end),original:fi.value,cursor:start};
+    }else{
+      ctx={mode:"cell",r:a.r,c:a.c,sheetName:sheet.name,sheetIndex:wb().activeSheet};
+    }
+  }
+  if(!canEditCell(ctx.r,ctx.c)){
+    toast(S.mode==="view"?"Mode lihat aktif — beralih ke Edit untuk mengubah":"Lembar terkunci — buka perlindungan di tab Review");
+    if(ctx.mode==="edit")restoreFnContext(ctx);
+    return null;
+  }
+  return ctx;
+}
+function restoreFnContext(ctx){
+  if(wb().activeSheet!==ctx.sheetIndex){wb().activeSheet=ctx.sheetIndex;renderAll()}
+  if(ctx.mode==="edit"){
+    setSel(ctx.r,ctx.c);
+    startEdit(ctx.r,ctx.c,ctx.original);
+    const ed=$("#cellEditor");
+    ed.focus();ed.setSelectionRange(ctx.cursor,ctx.cursor);
+  }else if(ctx.mode==="formulaBar"){
+    setSel(ctx.r,ctx.c);
+    const fi=$("#formulaInput");
+    fi.value=ctx.original;fi.focus();
+    fi.setSelectionRange(ctx.cursor,ctx.cursor);
+  }else{
+    setSel(ctx.r,ctx.c);
+    $("#gridScroll").focus({preventScroll:true});
+  }
+}
+function fnPrefillFor(name,ctx){
+  if(ctx.mode==="cell"){
+    const cell=getCell(sh(),ctx.r,ctx.c);
+    const existing=cell?parseSingleFunctionCall(cell.v):null;
+    if(existing&&existing.name===name)return existing.args;
+    /* Tebakan rentang angka yang menempel di atas/kiri sel tujuan,
+       seperti Excel mengisi Number1 untuk SUM/AVERAGE dan sejenisnya. */
+    if(["SUM","AVERAGE","MIN","MAX","COUNT","COUNTA","MEDIAN","STDEV","PRODUCT"].includes(name)){
+      const sheet=sh();
+      const isNum=(r,c)=>typeof cellValue(wb(),sheet,r,c)==="number";
+      let r=ctx.r-1;while(r>=0&&isNum(r,ctx.c))r--;
+      if(r<ctx.r-1)return[rangeStr(r+1,ctx.c,ctx.r-1,ctx.c)];
+      let c=ctx.c-1;while(c>=0&&isNum(ctx.r,c))c--;
+      if(c<ctx.c-1)return[rangeStr(ctx.r,c+1,ctx.r,ctx.c-1)];
+    }
+  }
+  return[];
+}
+function insertFunction(name){
+  const ctx=fnTargetContext();if(!ctx)return;
+  functionArgumentsDialog(name,ctx,fnPrefillFor(name,ctx));
+}
 function insertFunctionDialog(){
-  const names=Object.keys(FN_INFO).sort();
-  const{body}=openModal("Sisipkan fungsi",`
-    <div class="field"><label>Cari fungsi</label><input type="text" id="fnSearch" placeholder="Ketik nama atau kegunaan, mis. jumlah / cari"></div>
-    <div id="fnList" style="max-height:320px;overflow:auto;border:1px solid var(--line-soft);border-radius:7px"></div>`,
-    [{label:"Batal"}],{wide:true});
-  const list=body.querySelector("#fnList");
-  const draw=q=>{
-    const hits=names.filter(n=>!q||n.includes(q)||FN_INFO[n].toLowerCase().includes(q.toLowerCase()));
-    list.innerHTML=hits.length?hits.map(n=>
-      `<button type="button" class="listItem" data-fn="${n}" style="border:0;border-bottom:1px solid var(--line-soft);border-radius:0;margin:0">
-       <b style="min-width:110px;color:var(--accent-dark)">${n}</b><span class="grow">${esc(FN_INFO[n])}</span></button>`).join("")
-      :`<p class="muted" style="padding:12px">Tidak ada fungsi yang cocok.</p>`;
-    list.querySelectorAll("[data-fn]").forEach(b=>b.onclick=()=>{
-      $("#modalWrap").classList.remove("open");
-      insertFunction(b.dataset.fn);
+  const ctx=fnTargetContext();if(!ctx)return;
+  /* Sel berisi satu fungsi: fx membuka Function Arguments terisi,
+     persis seperti Excel. Fungsi lain tetap bisa dipilih dari dialog itu. */
+  if(ctx.mode==="cell"){
+    const cell=getCell(sh(),ctx.r,ctx.c);
+    const existing=cell?parseSingleFunctionCall(cell.v):null;
+    if(existing&&FN_INFO[existing.name]){
+      functionArgumentsDialog(existing.name,ctx,existing.args);
+      return;
+    }
+  }
+  showInsertFunctionDialog(ctx);
+}
+function showInsertFunctionDialog(ctx){
+  const allNames=Object.keys(FN_INFO).sort();
+  let selected=null,finished=false;
+  const{body}=openModal("Insert Function",`
+    <p class="muted" style="margin:0 0 12px">${ctx.mode==="cell"
+      ?`Fungsi akan ditulis ke sel <b>${addr(ctx.r,ctx.c)}</b>.`
+      :"Fungsi akan disisipkan ke rumus yang sedang diedit."}
+      Pilih fungsi, lalu isi argumennya pada dialog berikutnya.</p>
+    <div class="field"><label for="fnSearch">Cari fungsi</label>
+      <input type="text" id="fnSearch" placeholder="Ketik nama atau kegunaan, mis. AVERAGE / rata-rata" spellcheck="false"></div>
+    <div class="field"><label for="fnCat">Atau pilih kategori</label>
+      <select id="fnCat">${FN_CATEGORIES.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select></div>
+    <div class="field"><label>Pilih fungsi</label>
+      <div id="fnList" role="listbox" aria-label="Daftar fungsi" style="max-height:238px;overflow:auto;border:1px solid var(--line-soft);border-radius:7px"></div></div>
+    <div id="fnDesc" class="fnHelp" style="margin-top:4px"></div>`,
+    [{label:"Batal",onClick:()=>cancel()},
+     {label:"OK",primary:true,onClick:()=>openSelected()}],
+    {wide:true,sticky:true});
+  const search=body.querySelector("#fnSearch"),catSel=body.querySelector("#fnCat"),
+        list=body.querySelector("#fnList"),desc=body.querySelector("#fnDesc");
+  function finish(){
+    if(finished)return;finished=true;
+    document.removeEventListener("keydown",onKey,true);
+    if(modalCleanup===finish)modalCleanup=null;
+  }
+  function closeDialog(){finish();$("#modalWrap").classList.remove("open")}
+  function cancel(){closeDialog();restoreFnContext(ctx)}
+  function openSelected(){
+    if(!selected)return;
+    const name=selected;
+    closeDialog();
+    functionArgumentsDialog(name,ctx,fnPrefillFor(name,ctx));
+  }
+  function onKey(e){
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();cancel()}
+  }
+  document.addEventListener("keydown",onKey,true);
+  modalCleanup=finish;
+  $("#modalClose").onclick=()=>cancel();
+  function drawDesc(){
+    desc.innerHTML=selected
+      ?`<div class="fnSyntax">${esc(fnSyntax(selected))}</div>
+        <div style="margin-top:4px">${esc(FN_INFO[selected])}</div>`
+      :`<span class="muted">Tidak ada fungsi yang cocok. Coba kata lain, mis. jumlah, rata-rata, atau cari.</span>`;
+  }
+  function selectFn(name,focusIt=false){
+    selected=name;
+    list.querySelectorAll("[data-fn]").forEach(b=>{
+      const on=b.dataset.fn===name;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-selected",String(on));
+      if(on&&focusIt)b.focus();
     });
-  };
-  draw("");
-  body.querySelector("#fnSearch").addEventListener("input",e=>draw(e.target.value.trim().toUpperCase()));
+    drawDesc();
+  }
+  function draw(){
+    const q=search.value.trim().toUpperCase(),cat=catSel.value;
+    let names;
+    if(q)names=allNames.filter(n=>n.includes(q)||FN_INFO[n].toLowerCase().includes(q.toLowerCase()));
+    else if(cat==="recent")names=S.recentFns.filter(n=>FN_INFO[n]);
+    else if(cat==="all")names=allNames;
+    else{
+      const found=FN_CATEGORIES.find(c=>c[0]===cat);
+      names=(found&&found[2]?found[2]:[]).filter(n=>FN_INFO[n]);
+    }
+    if(!names.includes(selected))
+      selected=names.find(n=>n===q)||names[0]||null;
+    list.innerHTML=names.length?names.map(n=>
+      `<button type="button" class="fnListItem" data-fn="${n}" role="option" aria-selected="${n===selected}">
+        <b>${n}</b><span>${esc(FN_INFO[n])}</span></button>`).join("")
+      :`<p class="muted" style="padding:12px;margin:0">${cat==="recent"&&!q
+        ?"Belum ada fungsi yang baru digunakan. Pilih dari kategori Semua."
+        :"Tidak ada fungsi yang cocok."}</p>`;
+    list.querySelectorAll("[data-fn]").forEach(b=>{
+      b.onclick=()=>selectFn(b.dataset.fn);
+      b.ondblclick=()=>{selectFn(b.dataset.fn);openSelected()};
+      b.onkeydown=e=>{
+        const items=[...list.querySelectorAll("[data-fn]")];
+        const idx=items.indexOf(b);
+        if(e.key==="ArrowDown"&&items[idx+1]){e.preventDefault();selectFn(items[idx+1].dataset.fn,true)}
+        else if(e.key==="ArrowUp"&&items[idx-1]){e.preventDefault();selectFn(items[idx-1].dataset.fn,true)}
+        else if(e.key==="Enter"){e.preventDefault();e.stopPropagation();openSelected()}
+      };
+    });
+    selectFn(selected);
+  }
+  search.addEventListener("input",()=>{
+    if(search.value.trim()&&catSel.value!=="all")catSel.value="all";
+    draw();
+  });
+  search.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();e.stopPropagation();openSelected()}
+    else if(e.key==="ArrowDown"){
+      e.preventDefault();
+      const on=list.querySelector("[data-fn].on")||list.querySelector("[data-fn]");
+      if(on)on.focus();
+    }
+  });
+  catSel.addEventListener("change",draw);
+  draw();
+  setTimeout(()=>search.focus(),40);
+}
+function functionArgumentsDialog(name,ctx,prefill=[]){
+  const spec=fnArgSpec(name);
+  const rows=[];
+  let repeatCount=0,pairCount=0,picking=null,finished=false;
+  const zeroArg=!(spec.a&&spec.a.length)&&!spec.r&&!spec.rp;
+  const{body}=openModal("Function Arguments",`
+    <div id="fnPickBar">
+      <span class="lbl" id="fnPickLbl">Pilih rentang</span>
+      <input id="fnPickMirror" readonly aria-label="Sel atau rentang terpilih">
+      <button type="button" class="btn primary small" id="fnPickDone">Selesai</button>
+    </div>
+    <div id="fnArgsMain">
+      <p class="muted" style="margin:0">${ctx.mode==="cell"
+        ?`Hasil akan ditulis ke sel <b>${addr(ctx.r,ctx.c)}</b> di lembar ${esc(ctx.sheetName)}.`
+        :"Fungsi akan disisipkan ke rumus yang sedang diedit."}
+        Klik tombol di kanan kolom untuk memilih sel/rentang langsung dari lembar.</p>
+      <div class="fnBox">
+        <span class="fnBoxName">${esc(name)}</span>
+        <div id="fnArgRows"></div>
+        ${zeroArg?`<p class="muted" style="margin:2px 0 9px">Fungsi ini tidak memerlukan argumen.</p>`:""}
+      </div>
+      <div class="fnHelp" id="fnHelpBox"></div>
+      <div class="fnResult">
+        <span>Hasil rumus =</span>
+        <span class="res" id="fnResultVal"></span>
+        <span class="formula" id="fnFormulaText"></span>
+      </div>
+    </div>`,
+    [{label:"Pilih fungsi lain",onClick:()=>{closeDialog();showInsertFunctionDialog(ctx)}},
+     {label:"Batal",onClick:()=>cancel()},
+     {label:"OK",primary:true,onClick:()=>applyFn()}],
+    {wide:true,sticky:true});
+  const wrap=$("#modalWrap"),rowsWrap=body.querySelector("#fnArgRows"),
+        helpBox=body.querySelector("#fnHelpBox"),
+        resultVal=body.querySelector("#fnResultVal"),
+        formulaText=body.querySelector("#fnFormulaText"),
+        pickMirror=body.querySelector("#fnPickMirror"),
+        pickLbl=body.querySelector("#fnPickLbl");
+  const ctxSheet=()=>wb().sheets[ctx.sheetIndex]||sh();
+  function finish(){
+    if(finished)return;finished=true;
+    document.removeEventListener("keydown",onKey,true);
+    S.fnPick=null;
+    wrap.classList.remove("picking");
+    if(modalCleanup===finish)modalCleanup=null;
+  }
+  function closeDialog(){finish();wrap.classList.remove("open")}
+  function cancel(){closeDialog();restoreFnContext(ctx)}
+  function onKey(e){
+    if(e.key==="Escape"){
+      e.preventDefault();e.stopPropagation();
+      if(picking)endPick(true);else cancel();
+    }else if(e.key==="Enter"&&picking){
+      e.preventDefault();e.stopPropagation();endPick(false);
+    }else if(picking&&e.key.startsWith("Arrow")){
+      e.preventDefault();e.stopPropagation();
+      const a=sel(),sn=selNorm();
+      const dr=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;
+      const dc=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+      if(e.shiftKey)setSel(a.r,a.c,clamp(sn.r2+dr,0,9999),clamp(sn.c2+dc,0,701));
+      else setSel(clamp(a.r+dr,0,9999),clamp(a.c+dc,0,701));
+    }
+  }
+  document.addEventListener("keydown",onKey,true);
+  modalCleanup=finish;
+  $("#modalClose").onclick=()=>cancel();
+  body.querySelector("#fnPickDone").onclick=()=>endPick(false);
+  function setHelp(label,help){
+    helpBox.innerHTML=`<div class="fnSyntax">${esc(fnSyntax(name))}</div>
+      <div style="margin-top:4px">${esc(FN_INFO[name]||"")}</div>
+      ${label?`<div style="margin-top:7px"><b>${esc(label)}:</b> ${esc(help)}</div>`:""}`;
+  }
+  const placeholderFor=kind=>({
+    range:"mis. B2:B5",number:"mis. 100 atau B2",text:"mis. teks atau A1",
+    logical:"mis. B2>=75",criteria:"mis. >1000 atau Lulus",
+    date:"mis. A1 atau 30/12/2026",any:"nilai, sel, atau rumus",
+  }[kind]||"nilai");
+  function addRow(argSpec,label,required,group){
+    const help=argSpec[1],kind=argSpec[2]||"any";
+    const el=document.createElement("div");
+    el.className="fnArgRow";
+    el.innerHTML=`<label class="${required?"req":""}">${esc(label)}${required?"":'<span class="opt">(opsional)</span>'}</label>
+      <div class="fnArgInput">
+        <input type="text" spellcheck="false" aria-label="${esc(label)}" placeholder="${esc(placeholderFor(kind))}">
+        <button type="button" class="fnPickBtn" title="Pilih sel/rentang dari lembar"
+          aria-label="Pilih sel atau rentang untuk ${esc(label)}">${icon("grid")}</button>
+      </div>
+      <div class="fnArgVal"></div>`;
+    rowsWrap.appendChild(el);
+    const row={el,input:el.querySelector("input"),valEl:el.querySelector(".fnArgVal"),
+      label,kind,help,required,group};
+    rows.push(row);
+    row.input.addEventListener("input",()=>{
+      el.classList.remove("err");
+      maybeGrow(row);
+      updatePreview();
+    });
+    row.input.addEventListener("focus",()=>setHelp(label,help));
+    row.input.addEventListener("keydown",e=>{
+      if(e.key==="Enter"&&!picking){e.preventDefault();e.stopPropagation();applyFn()}
+    });
+    el.querySelector(".fnPickBtn").onclick=()=>startPick(row);
+    return row;
+  }
+  function addRepeatRow(){
+    repeatCount++;
+    return addRow(spec.r,spec.r[0]+repeatCount,repeatCount===1,"repeat");
+  }
+  function addPair(){
+    pairCount++;
+    spec.rp.forEach(s=>addRow(s,s[0]+pairCount,pairCount===1,"pair"+pairCount));
+  }
+  function maybeGrow(row){
+    if(rows.length>=60)return;
+    if(row.group==="repeat"&&row===rows[rows.length-1]&&row.input.value.trim())
+      addRepeatRow();
+    else if(row.group.startsWith("pair")){
+      const pairRows=rows.filter(r=>r.group===row.group);
+      const isLastPair=row.group==="pair"+pairCount;
+      if(isLastPair&&pairRows.some(r=>r.input.value.trim()))addPair();
+    }
+  }
+  (spec.a||[]).forEach(s=>addRow(s,s[0],!s[3],"fixed"));
+  if(spec.r){const init=spec.init||2;for(let i=0;i<init;i++)addRepeatRow()}
+  if(spec.rp){const init=spec.initPairs||2;for(let i=0;i<init;i++)addPair()}
+  /* Isi awal (rumus yang sudah ada / tebakan rentang). */
+  while(rows.length<prefill.length){
+    if(spec.r)addRepeatRow();
+    else if(spec.rp)addPair();
+    else addRow(["Argumen "+(rows.length+1),
+      "Argumen tambahan dari rumus yang sudah ada di sel ini.","any",1],
+      "Argumen "+(rows.length+1),false,"fixed");
+  }
+  prefill.forEach((v,i)=>{if(rows[i])rows[i].input.value=v});
+  if(rows.length)maybeGrow(rows[rows.length-1]);
+  function evalText(text){
+    try{
+      return withEvalCtx(()=>evalNode(parseFormula(text),wb(),ctxSheet()));
+    }catch(e){return ERR.val}
+  }
+  function formatPreview(v){
+    if(v&&typeof v==="object"&&v.__range){
+      const flat=flattenVals([v]).slice(0,6)
+        .map(x=>x===null||x===undefined||x===""?"0":formatValue(x,"General"));
+      const more=flattenVals([v]).length>6?";…":"";
+      return "{"+flat.join(";")+more+"}";
+    }
+    if(v===null||v===undefined||v==="")return "0";
+    return formatValue(v,"General");
+  }
+  function updatePreview(){
+    const normArgs=rows.map(r=>normalizeFnArg(r.input.value,r.kind));
+    rows.forEach((r,i)=>{
+      const txt="= "+(normArgs[i]?formatPreview(evalText(normArgs[i]))
+        :(FN_ARG_TYPE[r.kind]||"nilai"));
+      r.valEl.textContent=txt;
+      r.valEl.title=txt;
+    });
+    const formula=buildFnFormula(name,normArgs);
+    formulaText.textContent=formula;
+    const missing=rows.some(r=>r.required&&!r.input.value.trim());
+    if(missing){resultVal.textContent="";return}
+    const v=evalText(formula.slice(1));
+    resultVal.textContent=v===""?'""':formatPreview(v);
+  }
+  function startPick(row){
+    picking={row,old:row.input.value};
+    pickLbl.textContent="Pilih untuk "+row.label+":";
+    pickMirror.value=row.input.value||"Klik sel atau seret rentang di lembar…";
+    wrap.classList.add("picking");
+    S.fnPick=()=>{
+      const sn=selNorm();
+      const prefix=sh().name===ctx.sheetName?"":sheetRefPrefix(sh().name);
+      const val=prefix+rangeStr(sn.r1,sn.c1,sn.r2,sn.c2);
+      row.input.value=val;
+      pickMirror.value=val;
+      row.el.classList.remove("err");
+      maybeGrow(row);
+      updatePreview();
+    };
+  }
+  function endPick(restoreOld){
+    if(!picking)return;
+    const row=picking.row;
+    if(restoreOld)row.input.value=picking.old;
+    picking=null;S.fnPick=null;
+    wrap.classList.remove("picking");
+    updatePreview();
+    setTimeout(()=>{row.input.focus();row.input.select()},20);
+  }
+  function applyFn(){
+    for(const r of rows){
+      if(r.required&&!r.input.value.trim()){
+        r.el.classList.add("err");
+        r.input.focus();
+        toast("Isi argumen "+r.label+" dulu — ketik nilai/referensi, atau klik tombol pilih rentang di kanan kolomnya.",3800);
+        return;
+      }
+    }
+    const groups={};
+    rows.forEach(r=>{if(r.group.startsWith("pair"))(groups[r.group]=groups[r.group]||[]).push(r)});
+    for(const g in groups){
+      const pair=groups[g];
+      const filled=pair.filter(r=>r.input.value.trim());
+      if(filled.length&&filled.length<pair.length){
+        const empty=pair.find(r=>!r.input.value.trim());
+        empty.el.classList.add("err");
+        empty.input.focus();
+        toast("Argumen "+empty.label+" juga perlu diisi agar pasangannya lengkap.",3600);
+        return;
+      }
+    }
+    const normArgs=rows.map(r=>normalizeFnArg(r.input.value,r.kind));
+    while(normArgs.length&&normArgs[normArgs.length-1]==="")normArgs.pop();
+    const call=name+"("+normArgs.join(";")+")";
+    S.recentFns=[name,...S.recentFns.filter(x=>x!==name)].slice(0,10);
+    if(ctx.mode==="cell"){
+      if(wb().activeSheet!==ctx.sheetIndex){wb().activeSheet=ctx.sheetIndex;renderAll()}
+      if(!commitCellValue(ctx.r,ctx.c,"="+call))return;
+      closeDialog();
+      setSel(ctx.r,ctx.c);
+      $("#gridScroll").focus({preventScroll:true});
+    }else if(ctx.mode==="edit"){
+      const prefix=ctx.before.trim()===""?"=":ctx.before;
+      closeDialog();
+      if(wb().activeSheet!==ctx.sheetIndex){wb().activeSheet=ctx.sheetIndex;renderAll()}
+      setSel(ctx.r,ctx.c);
+      startEdit(ctx.r,ctx.c,prefix+call+ctx.after);
+      const ed=$("#cellEditor"),pos=prefix.length+call.length;
+      ed.focus();ed.setSelectionRange(pos,pos);
+    }else{
+      closeDialog();
+      if(wb().activeSheet!==ctx.sheetIndex){wb().activeSheet=ctx.sheetIndex;renderAll()}
+      setSel(ctx.r,ctx.c);
+      const fi=$("#formulaInput");
+      fi.value=ctx.before+call+ctx.after;
+      fi.focus();
+      const pos=ctx.before.length+call.length;
+      fi.setSelectionRange(pos,pos);
+    }
+  }
+  setHelp(rows.length?rows[0].label:null,rows.length?rows[0].help:"");
+  updatePreview();
+  setTimeout(()=>{
+    const firstEmpty=rows.find(r=>r.required&&!r.input.value.trim())||rows[0];
+    if(firstEmpty){firstEmpty.input.focus();firstEmpty.input.select()}
+    else{
+      const okBtn=[...$("#modalFoot").querySelectorAll("button")]
+        .find(b=>b.textContent==="OK");
+      if(okBtn)okBtn.focus();
+    }
+  },50);
 }
 function conditionalDialog(){
   const sheet=sh(),sn=selNorm();
@@ -4869,6 +5646,9 @@ function unhideSheetDialog(){
 function newWindow(){
   const copy=clone(serializeWb(wb()));
   copy.id=uid();copy.name=wb().name+" (jendela baru)";copy.dirty=false;copy.pristine=false;
+  copy.unsaved=!!wb().unsaved;
+  const srcSnap=savedSnapshots.get(wb().id);
+  if(srcSnap){const snap=clone(srcSnap);snap.id=copy.id;snap.name=copy.name;savedSnapshots.set(copy.id,snap)}
   S.wbs.push(copy);S.activeWb=S.wbs.length-1;
   renderAll();saveNow(true);
   toast("Jendela baru dibuka sebagai tab buku kerja");
@@ -5166,7 +5946,7 @@ function renderHistory(){
     if(!await confirmDialog("Pulihkan versi","Buku kerja saat ini akan diganti versi "+new Date(v.at).toLocaleString("id-ID")+". Lanjutkan?","Pulihkan"))return;
     pushUndo();
     const data=JSON.parse(v.snap);
-    data.versions=w.versions;data.dirty=true;
+    data.versions=w.versions;data.dirty=true;data.unsaved=true;
     S.wbs[S.activeWb]=data;
     renderAll();scheduleAutosave();renderHistory();
     toast("Versi dipulihkan");
@@ -5430,8 +6210,8 @@ function renderWbTabs(){
   const wrap=$("#wbTabs");if(!wrap)return;wrap.innerHTML="";
   S.wbs.forEach((w,i)=>{
     const tab=el("div","wbtab"+(i===S.activeWb?" on":""));
-    tab.title=w.name+(w.dirty?" — belum tersimpan":" — tersimpan otomatis");
-    tab.innerHTML=`<span class="wbstat${w.dirty?" dirty":""}" title="${w.dirty?"Belum tersimpan":"Tersimpan otomatis"}">${w.dirty?"●":"✓"}</span>
+    tab.title=w.name+(w.unsaved?" — ada perubahan belum disimpan ke file":" — tersimpan");
+    tab.innerHTML=`<span class="wbstat${w.unsaved?" dirty":""}" title="${w.unsaved?"Ada perubahan belum disimpan ke file":"Tersimpan"}">${w.unsaved?"●":"✓"}</span>
       <span class="nm">${esc(w.name)}</span>`;
     const x=el("button","x","✕");x.type="button";
     x.title="Tutup "+w.name;
@@ -5441,7 +6221,10 @@ function renderWbTabs(){
     tab.onclick=()=>switchWorkbook(i);
     tab.ondblclick=async()=>{
       const name=await promptDialog("Ganti nama buku kerja","Nama",w.name);
-      if(name&&name.trim()){w.name=name.trim();markDirty();renderAll()}
+      if(name&&name.trim()&&name.trim()!==w.name){
+        w.name=name.trim();w.dirty=true;w.unsaved=true;w.pristine=false;w.modified=Date.now();
+        updateSaveStatus();renderAll();scheduleAutosave();
+      }
     };
     wrap.appendChild(tab);
   });
@@ -5461,21 +6244,71 @@ function switchWorkbook(i){
 function newWorkbookUI(template){
   if(S.editing)endEdit(true);
   const w=template?buildTemplate(template):newWorkbook();
+  w.unsaved=false;captureSavedSnapshot(w);
   S.wbs.push(w);S.activeWb=S.wbs.length-1;
   renderAll();saveNow(true);
   $("#gridScroll").focus({preventScroll:true});
 }
+/* Dialog tutup seperti Word: hanya muncul bila ada perubahan yang belum
+   disimpan ke file .xlsx. Autosave lokal tetap berjalan sebagai pengaman,
+   tetapi tidak menggantikan simpan ke file. */
+function askSaveChangesDialog(w){
+  return new Promise(resolve=>{
+    const baseName=(w.name||"Buku Kerja").replace(/\.xlsx$/i,"");
+    const{body}=openModal("Simpan perubahan ke file ini?",`
+      <p class="scIntro">Jangan sampai kehilangan perubahan pada file ini — simpan sebagai .xlsx.</p>
+      <label class="scLabel" for="scName">Nama file</label>
+      <div class="scNameRow">
+        <input type="text" id="scName" value="${esc(baseName)}" aria-label="Nama file" spellcheck="false">
+        <span>.xlsx</span>
+      </div>
+      <label class="scLabel" style="margin-top:18px">Pilih lokasi</label>
+      <div class="scLoc">
+        ${icon("folder")}
+        <span class="grow"><b>Downloads</b>
+        <span class="sub">File disimpan ke folder Downloads.</span></span>
+        <span aria-hidden="true" style="color:#605e5c">▾</span>
+      </div>`,
+      [{label:"Save",primary:true,onClick:c=>choose("save",c)},
+       {label:"Don’t Save",onClick:c=>choose("dont",c)},
+       {label:"Cancel",onClick:c=>choose("cancel",c)}],
+      {sticky:true});
+    const modal=$("#modal");
+    modal.classList.add("saveChanges");
+    const input=body.querySelector("#scName");
+    let done=false;
+    const onKey=e=>{
+      if(e.key==="Escape"){e.preventDefault();e.stopPropagation();choose("cancel")}
+    };
+    function choose(choice,closeFn){
+      if(done)return;done=true;
+      document.removeEventListener("keydown",onKey,true);
+      modal.classList.remove("saveChanges");
+      const fileName=input.value.trim().replace(/\.xlsx$/i,"")||baseName;
+      if(closeFn)closeFn();else $("#modalWrap").classList.remove("open");
+      resolve({choice,fileName});
+    }
+    document.addEventListener("keydown",onKey,true);
+    $("#modalClose").onclick=()=>choose("cancel");
+    input.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){e.preventDefault();e.stopPropagation();choose("save")}
+    });
+    setTimeout(()=>{input.focus();input.select()},40);
+  });
+}
 async function closeWorkbook(i){
   const w=S.wbs[i];if(!w)return;
   if(i===S.activeWb&&S.editing)endEdit(true);
-  /* Autosave aktif: simpan dulu seketika, buku kerja bersih langsung tertutup. */
-  if(S.autosave&&w.dirty)saveNow(true);
   const doClose=(keepRecent=true)=>{
     const bisaDibukaLagi=keepRecent&&!(w.pristine&&!wbHasContent(w));
     if(keepRecent)pushRecentWb(w);
-    undoMap.delete(w.id);redoMap.delete(w.id);
+    undoMap.delete(w.id);redoMap.delete(w.id);savedSnapshots.delete(w.id);
     S.wbs.splice(i,1);
-    if(!S.wbs.length)S.wbs.push(newWorkbook("Buku Kerja1"));
+    if(!S.wbs.length){
+      const fresh=newWorkbook("Buku Kerja1");
+      captureSavedSnapshot(fresh);
+      S.wbs.push(fresh);
+    }
     S.activeWb=clamp(S.activeWb>i?S.activeWb-1:S.activeWb,0,S.wbs.length-1);
     renderAll();
     /* Menutup tab adalah tindakan eksplisit: keadaan tab + buku kerja
@@ -5484,22 +6317,27 @@ async function closeWorkbook(i){
     toast(bisaDibukaLagi
       ?"Buku kerja “"+w.name+"” ditutup. Bisa dibuka lagi dari File → Buka → Buku kerja terakhir."
       :"Buku kerja “"+w.name+"” ditutup.");
+    $("#gridScroll").focus({preventScroll:true});
   };
-  if(w.dirty||!S.autosave){
-    const choice=await new Promise(resolve=>{
-      openModal("Tutup buku kerja?",
-        `<p style="line-height:1.55;margin:0">“<b>${esc(w.name)}</b>” belum tersimpan otomatis${S.autosave?"":" (Simpan Otomatis mati)"}. Simpan dulu sebelum ditutup?</p>`,
-        [{label:"Batal",onClick:c=>{c();resolve("cancel")}},
-         {label:"Tutup tanpa menyimpan",danger:true,onClick:c=>{c();resolve("discard")}},
-         {label:"Simpan & tutup",primary:true,onClick:c=>{c();resolve("save")}}],{sticky:true});
-    });
-    if(choice==="cancel")return;
-    if(choice==="discard"){doClose(false);return}
-    if(!S.autosave)setAutosave(true,{silent:true});
-    if(!saveNow(true))return; /* gagal simpan: jangan tutup, data jangan hilang */
-    doClose(true);
+  /* Buku kerja bersih langsung tertutup, tanpa dialog. */
+  if(!w.unsaved){doClose(true);return}
+  const{choice,fileName}=await askSaveChangesDialog(w);
+  if(choice==="cancel"){$("#gridScroll").focus({preventScroll:true});return}
+  if(choice==="dont"){
+    /* Buang perubahan sejak simpan ke file terakhir: buku kerja terakhir
+       (File → Buka) menampilkan keadaan tersimpan, bukan yang dibuang. */
+    const snap=savedSnapshots.get(w.id);
+    if(snap){
+      const versions=w.versions;
+      Object.assign(w,clone(snap));
+      w.versions=versions;w.dirty=false;w.unsaved=false;
+      doClose(true);
+    }else doClose(false);
     return;
   }
+  /* Save: unduh .xlsx dengan nama pilihan ke Downloads, lalu tutup. */
+  w.name=fileName.replace(/[\\/:*?"<>|]/g,"").trim()||w.name;
+  if(!saveWorkbook("xlsx",w))return; /* gagal simpan: jangan tutup */
   doClose(true);
 }
 function findReplaceDialog(replaceMode){
@@ -5581,10 +6419,10 @@ function downloadBlob(blob,filename){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-function saveWorkbook(format="xlsx"){
-  const w=wb();
+function saveWorkbook(format="xlsx",target=null){
+  const w=target||wb();
   if(format==="csv"){
-    const sheet=sh(),used=usedRange(sheet),lines=[];
+    const sheet=w.sheets[w.activeSheet],used=usedRange(sheet),lines=[];
     withEvalCtx(()=>{
       for(let r=0;r<=used.r2;r++){
         const row=[];
@@ -5600,11 +6438,11 @@ function saveWorkbook(format="xlsx"){
     downloadBlob(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),
       w.name.replace(/[\\/:*?"<>|]/g,"")+" - "+sheet.name+".csv");
     toast("CSV lembar "+sheet.name+" diunduh (pemisah titik koma)");
-    return;
+    return true;
   }
   if(typeof XLSX==="undefined"){
     toast("Pustaka .xlsx belum termuat — periksa koneksi internet, atau simpan sebagai CSV",4600);
-    return;
+    return false;
   }
   const book=XLSX.utils.book_new();
   for(const sheet of w.sheets){
@@ -5646,10 +6484,12 @@ function saveWorkbook(format="xlsx"){
   const out=XLSX.write(book,{bookType:"xlsx",type:"array"});
   downloadBlob(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
     w.name.replace(/[\\/:*?"<>|]/g,"")+".xlsx");
-  w.dirty=false;
-  addVersion("Disimpan ke berkas",true);
+  w.dirty=false;w.unsaved=false;
+  captureSavedSnapshot(w);
+  addVersion("Disimpan ke berkas",true,w);
   updateSaveStatus();renderWbTabs();saveNow(true);
   toast("Buku kerja disimpan sebagai "+w.name+".xlsx");
+  return true;
 }
 function openFilePicker(){
   S.importMode="workbook";
@@ -5668,7 +6508,7 @@ async function handleOpenFile(file){
       const rows=parseDelimited(text);
       rows.forEach((row,i)=>row.forEach((val,j)=>setCellRaw(w.sheets[0],i,j,val)));
       w.sheets[0].name="Sheet1";
-      w.pristine=false;
+      w.pristine=false;w.unsaved=false;captureSavedSnapshot(w);
       S.wbs.push(w);S.activeWb=S.wbs.length-1;
       renderAll();saveNow(true);
       toast(file.name+" dibuka ("+rows.length+" baris)");
@@ -5732,7 +6572,7 @@ async function handleOpenFile(file){
       return sheet;
     });
     const w=newWorkbook(name,sheets);
-    w.dirty=false;
+    w.dirty=false;w.unsaved=false;captureSavedSnapshot(w);
     S.wbs.push(w);S.activeWb=S.wbs.length-1;
     renderAll();saveNow(true);
     toast(file.name+" dibuka — "+sheets.length+" lembar");
@@ -5992,7 +6832,7 @@ function renderFileSide(){
   const items=[
     ["home","Beranda","home"],["new","Baru","page"],["open","Buka","folder"],
     ["info","Info","info"],["save","Simpan","save"],["saveas","Simpan Sebagai","download"],
-    ["history","Riwayat","history"],["print","Print","print"],["export","Ekspor","upload"],
+    ["close","Tutup","window"],["history","Riwayat","history"],["print","Print","print"],["export","Ekspor","upload"],
     ["options","Opsi","gear"],
   ];
   side.innerHTML=`<button class="back" id="fileBack" title="Kembali" aria-label="Kembali">${icon("undo")}</button>`+
@@ -6002,6 +6842,7 @@ function renderFileSide(){
   side.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{
     const sec=b.dataset.sec;
     if(sec==="save"){saveWorkbook("xlsx");closeFile();return}
+    if(sec==="close"){closeFile();closeWorkbook(S.activeWb);return}
     S.fileSection=sec;renderFileSide();renderFileMain();
   });
 }
@@ -6036,7 +6877,7 @@ function renderFileMain(){
       ${S.wbs.map((x,i)=>`<button type="button" class="recentItem" data-wb="${i}">
         <span class="fi">S</span><span class="grow" style="flex:1;text-align:left"><b>${esc(x.name)}</b>
         <span class="sub" style="display:block;color:var(--muted)">${x.sheets.length} lembar • diubah ${new Date(x.modified).toLocaleString("id-ID")}</span></span>
-        <span class="sub">${x.dirty?"● belum tersimpan":"✓ tersimpan otomatis"}</span></button>`).join("")}`;
+        <span class="sub">${x.unsaved?"● ada perubahan belum disimpan ke file":"✓ tersimpan"}</span></button>`).join("")}`;
     main.querySelector("#fmNew").onclick=()=>{closeFile();newWorkbookUI()};
     main.querySelector("#fmOpen").onclick=()=>{closeFile();openFilePicker()};
     main.querySelectorAll("[data-wb]").forEach(b=>b.onclick=()=>{
@@ -6052,7 +6893,7 @@ function renderFileMain(){
       <h3 style="font-size:17px;margin-top:26px">Buku kerja terbuka</h3>
       ${S.wbs.map((x,i)=>`<button type="button" class="recentItem" data-wb="${i}">
         <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
-        <span class="sub" style="display:block;color:var(--muted)">${x.dirty?"● belum tersimpan":"✓ tersimpan otomatis"}</span></span></button>`).join("")}
+        <span class="sub" style="display:block;color:var(--muted)">${x.unsaved?"● ada perubahan belum disimpan ke file":"✓ tersimpan"}</span></span></button>`).join("")}
       <h3 style="font-size:17px;margin-top:26px">Buku kerja terakhir</h3>
       ${S.recentWbs.length?S.recentWbs.map((x,i)=>`<button type="button" class="recentItem" data-recent="${i}">
         <span class="fi">S</span><span style="flex:1;text-align:left"><b>${esc(x.name)}</b>
@@ -6082,7 +6923,8 @@ function renderFileMain(){
       <div class="btnRow">
         <button type="button" class="btn" id="fmProtect">${w.protected?"Buka kunci buku kerja":"Kunci buku kerja"}</button>
         <button type="button" class="btn" id="fmStats">Statistik lengkap</button>
-      </div>`;
+      </div>
+      <p style="margin:26px 0 0;color:var(--muted)">Created by ClayFit <a href="https://facebook.com/clayfit" target="_blank" rel="noopener" style="color:var(--accent-dark)">https://facebook.com/clayfit</a></p>`;
     main.querySelector("#fmProtect").onclick=()=>{protectWorkbookToggle();renderFileMain()};
     main.querySelector("#fmStats").onclick=()=>statsDialog();
     return;
@@ -6754,7 +7596,8 @@ function helpDialog(){
       <tr><td>Ctrl+PageUp/PageDown</td><td>Pindah lembar</td></tr>
     </table>
     <h3 style="font-size:15px">Formula</h3>
-    <p class="muted">Awali dengan =. Contoh: =SUM(A1:A10), =IF(B2&gt;=75;"Lulus";"Remedial"), =VLOOKUP(A2;Data!A:B;2;FALSE). Pemisah argumen koma atau titik koma, referensi antar-lembar dan $ absolut didukung.</p>`,
+    <p class="muted">Awali dengan =. Contoh: =SUM(A1:A10), =IF(B2&gt;=75;"Lulus";"Remedial"), =VLOOKUP(A2;Data!A:B;2;FALSE). Pemisah argumen koma atau titik koma, referensi antar-lembar dan $ absolut didukung. Tombol <b>fx</b> di bilah formula membuka Insert Function, lalu dialog Function Arguments untuk mengisi argumen tiap fungsi.</p>
+    <p style="margin:18px 0 0;color:var(--muted)">Created by ClayFit <a href="https://facebook.com/clayfit" target="_blank" rel="noopener" style="color:var(--accent-dark)">https://facebook.com/clayfit</a></p>`,
     [{label:"Tutup",primary:true}],{wide:true});
 }
 function initChrome(){
@@ -6813,9 +7656,15 @@ function initChrome(){
   });
   $("#autosaveSwitch").onclick=()=>setAutosave(!S.autosave);
   addEventListener("beforeunload",e=>{
-    if(S.autosave){flushAutosave();return}
-    if(S.wbs.some(w=>w.dirty)){
-      e.preventDefault();e.returnValue="";
+    /* Selesaikan edit sel yang sedang berjalan, lalu simpan lokal.
+       Peringatan bawaan browser hanya bila ada buku kerja dengan
+       perubahan yang belum disimpan ke file. */
+    try{if(S.editing)endEdit(true)}catch(err){}
+    if(S.autosave)flushAutosave();
+    if(S.wbs.some(w=>w.unsaved||(!S.autosave&&w.dirty))){
+      e.preventDefault();
+      e.returnValue="Ada buku kerja dengan perubahan yang belum disimpan ke file.";
+      return e.returnValue;
     }
   });
   addEventListener("pagehide",flushAutosave);
@@ -6863,9 +7712,27 @@ window.__sheetlySelfTest=function(){
   results.chartPie=pie.includes("<path")||pie.includes("<circle");
   results.xlsxLib=typeof XLSX!=="undefined";
   results.ribbonTabs=RIBBON_TABS.join(",");
+  /* Function Arguments tersedia untuk semua fungsi yang didukung. */
+  results.fnArgsCoverage=Object.keys(FN_INFO).every(n=>!!FN_ARGS[n]);
+  results.fnCategories=FN_CATEGORIES.slice(2)
+    .every(c=>c[2].every(n=>!!FN_INFO[n]))&&
+    Object.keys(FN_INFO).every(n=>FN_CATEGORIES.slice(2).some(c=>c[2].includes(n)));
+  results.fnFormula=buildFnFormula("AVERAGE",["B2:B5",""]);
+  results.fnNormalize=[
+    normalizeFnArg("Lulus","any"),
+    normalizeFnArg(">1000","criteria"),
+    normalizeFnArg("1,5","number"),
+    normalizeFnArg("30/12/2026","date"),
+    normalizeFnArg("B2:B5","range"),
+  ].join("|");
+  results.fnParseCall=JSON.stringify(parseSingleFunctionCall("=AVERAGE(B2:B5)"));
   results.pass=results.sum===5700&&results.average===1425&&results.if==="Bagus"&&
     results.vlookup===900&&results.xlookup==="April"&&results.countif===3&&
-    results.sumif===1200&&results.chartColumn&&results.chartPie;
+    results.sumif===1200&&results.chartColumn&&results.chartPie&&
+    results.fnArgsCoverage&&results.fnCategories&&
+    results.fnFormula==="=AVERAGE(B2:B5)"&&
+    results.fnNormalize==='"Lulus"|">1000"|1.5|DATE(2026;12;30)|B2:B5'&&
+    results.fnParseCall==='{"name":"AVERAGE","args":["B2:B5"]}';
   return results;
 };
 /* ================= Mulai ================= */
@@ -6881,6 +7748,7 @@ window.__sheetlySelfTest=function(){
     S.wbs=[newWorkbook("Buku Kerja1")];
     S.activeWb=0;
   }
+  S.wbs.forEach(w=>{if(!w.unsaved)captureSavedSnapshot(w)});
   initChrome();
   initGridEvents();
   initEditorEvents();
@@ -6889,5 +7757,5 @@ window.__sheetlySelfTest=function(){
   $("#gridScroll").focus({preventScroll:true});
 })();
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const w=r.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const d=document.createElement('div');d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;background:#1f2937;color:#fff;padding:12px 14px;border-radius:10px;font:14px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';d.innerHTML='Versi baru Sheetly tersedia. <button style="margin-left:8px">Muat ulang</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}})})})}</script></body>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></body>
 </html>
