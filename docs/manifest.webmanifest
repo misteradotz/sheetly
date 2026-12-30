@@ -1,9 +1,9 @@
 {
   "name": "Sheetly",
   "short_name": "Sheetly",
-  "id": "/sheetly/",
-  "start_url": "/sheetly/",
-  "scope": "/sheetly/",
+  "id": "./sheetly-app",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#16a34a",
   "theme_color": "#16a34a",
