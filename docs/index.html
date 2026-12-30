@@ -1381,6 +1381,10 @@ function updateSaveStatus(){
   const savedAt=w.savedAt||S.lastSavedAt;
   const jam=savedAt?new Date(savedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}):"";
   if(S.saveFailed)txt.textContent="Gagal menyimpan otomatis";
+  else if(w.drive&&w.drive.fileId&&w.unsaved&&!dirty)
+    txt.textContent="Belum disimpan ke Drive — Ctrl+S";
+  else if(w.drive&&w.drive.fileId&&!w.unsaved&&w.driveSavedAt)
+    txt.textContent="Tersimpan ke Drive "+new Date(w.driveSavedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
   else if(!S.autosave)txt.textContent=dirty?"Belum tersimpan":(jam?"Tersimpan "+jam:"Tersimpan");
   else if(dirty)txt.textContent="Menyimpan…";
   else if(jam)txt.textContent="Tersimpan "+jam;
@@ -6491,8 +6495,9 @@ function newWorkbookUI(template){
 function askSaveChangesDialog(w){
   return new Promise(resolve=>{
     const baseName=(w.name||"Buku Kerja").replace(/\.xlsx$/i,"");
+    const dariDrive=!!(w.drive&&w.drive.fileId);
     const{body}=openModal("Simpan perubahan ke file ini?",`
-      <p class="scIntro">Jangan sampai kehilangan perubahan pada file ini — simpan sebagai .xlsx.</p>
+      <p class="scIntro">Jangan sampai kehilangan perubahan pada file ini — ${dariDrive?"simpan kembali ke Google Drive.":"simpan sebagai .xlsx."}</p>
       <label class="scLabel" for="scName">Nama file</label>
       <div class="scNameRow">
         <input type="text" id="scName" value="${esc(baseName)}" aria-label="Nama file" spellcheck="false">
@@ -6501,8 +6506,10 @@ function askSaveChangesDialog(w){
       <label class="scLabel" style="margin-top:18px">Pilih lokasi</label>
       <div class="scLoc">
         ${icon("folder")}
-        <span class="grow"><b>Downloads</b>
-        <span class="sub">File disimpan ke folder Downloads.</span></span>
+        <span class="grow"><b>${dariDrive?"Google Drive":"Downloads"}</b>
+        <span class="sub">${dariDrive
+          ?"Disimpan ke file Drive asal"+(w.drive.acctEmail?" ("+esc(w.drive.acctEmail)+")":"")+"."
+          :"File disimpan ke folder Downloads."}</span></span>
         <span aria-hidden="true" style="color:#605e5c">▾</span>
       </div>`,
       [{label:"Save",primary:true,onClick:c=>choose("save",c)},
@@ -6571,9 +6578,10 @@ async function closeWorkbook(i){
     }else doClose(false);
     return;
   }
-  /* Save: unduh .xlsx dengan nama pilihan ke Downloads, lalu tutup. */
+  /* Save: file dari DriveHub kembali ke Drive, file lokal diunduh
+     sebagai .xlsx ke Downloads; lalu tutup. */
   w.name=fileName.replace(/[\\/:*?"<>|]/g,"").trim()||w.name;
-  if(!saveWorkbook("xlsx",w))return; /* gagal simpan: jangan tutup */
+  if(!await saveWorkbookSmart(w))return; /* gagal simpan: jangan tutup */
   doClose(true);
 }
 function findReplaceDialog(replaceMode){
@@ -6655,31 +6663,24 @@ function downloadBlob(blob,filename){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-function saveWorkbook(format="xlsx",target=null){
-  const w=target||wb();
-  if(format==="csv"){
-    const sheet=w.sheets[w.activeSheet],used=usedRange(sheet),lines=[];
-    withEvalCtx(()=>{
-      for(let r=0;r<=used.r2;r++){
-        const row=[];
-        for(let c=0;c<=used.c2;c++){
-          const v=cellValue(w,sheet,r,c);
-          let t=v===null||v===undefined?"":v instanceof Date?fmtDate(v,"dd/mm/yyyy"):typeof v==="number"?String(v).replace(".",","):toText(v);
-          if(/[";\n]/.test(t))t='"'+t.replace(/"/g,'""')+'"';
-          row.push(t);
-        }
-        lines.push(row.join(";"));
+function buildCsvBlob(w){
+  const sheet=w.sheets[w.activeSheet],used=usedRange(sheet),lines=[];
+  withEvalCtx(()=>{
+    for(let r=0;r<=used.r2;r++){
+      const row=[];
+      for(let c=0;c<=used.c2;c++){
+        const v=cellValue(w,sheet,r,c);
+        let t=v===null||v===undefined?"":v instanceof Date?fmtDate(v,"dd/mm/yyyy"):typeof v==="number"?String(v).replace(".",","):toText(v);
+        if(/[";\n]/.test(t))t='"'+t.replace(/"/g,'""')+'"';
+        row.push(t);
       }
-    });
-    downloadBlob(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),
-      w.name.replace(/[\\/:*?"<>|]/g,"")+" - "+sheet.name+".csv");
-    toast("CSV lembar "+sheet.name+" diunduh (pemisah titik koma)");
-    return true;
-  }
-  if(typeof XLSX==="undefined"){
-    toast("Pustaka .xlsx belum termuat — periksa koneksi internet, atau simpan sebagai CSV",4600);
-    return false;
-  }
+      lines.push(row.join(";"));
+    }
+  });
+  return new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+}
+function buildXlsxBlob(w){
+  if(typeof XLSX==="undefined")return null;
   const book=XLSX.utils.book_new();
   for(const sheet of w.sheets){
     const used=usedRange(sheet);
@@ -6721,8 +6722,23 @@ function saveWorkbook(format="xlsx",target=null){
     XLSX.utils.book_append_sheet(book,ws,sheet.name.slice(0,31));
   }
   const out=XLSX.write(book,{bookType:"xlsx",type:"array"});
-  downloadBlob(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
-    w.name.replace(/[\\/:*?"<>|]/g,"")+".xlsx");
+  return new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function saveWorkbook(format="xlsx",target=null){
+  const w=target||wb();
+  if(format==="csv"){
+    const sheet=w.sheets[w.activeSheet];
+    downloadBlob(buildCsvBlob(w),
+      w.name.replace(/[\\/:*?"<>|]/g,"")+" - "+sheet.name+".csv");
+    toast("CSV lembar "+sheet.name+" diunduh (pemisah titik koma)");
+    return true;
+  }
+  const blob=buildXlsxBlob(w);
+  if(!blob){
+    toast("Pustaka .xlsx belum termuat — periksa koneksi internet, atau simpan sebagai CSV",4600);
+    return false;
+  }
+  downloadBlob(blob,w.name.replace(/[\\/:*?"<>|]/g,"")+".xlsx");
   w.dirty=false;w.unsaved=false;
   captureSavedSnapshot(w);
   addVersion("Disimpan ke berkas",true,w);
@@ -6730,33 +6746,60 @@ function saveWorkbook(format="xlsx",target=null){
   toast("Buku kerja disimpan sebagai "+w.name+".xlsx");
   return true;
 }
+/* Simpan biasa (Ctrl+S, tombol simpan, File → Simpan): buku kerja yang
+   dibuka dari DriveHub disimpan kembali ke file Drive asalnya; buku
+   kerja lokal diunduh sebagai .xlsx seperti sebelumnya. Simpan Sebagai
+   tetap selalu mengunduh salinan ke perangkat. */
+function saveWorkbookSmart(target=null){
+  const w=target||wb();
+  if(w&&w.drive&&w.drive.fileId)return saveWorkbookToDrive(w);
+  return Promise.resolve(saveWorkbook("xlsx",w));
+}
 function openFilePicker(){
   S.importMode="workbook";
   const inp=$("#fileInput");
   inp.accept=".xlsx,.xls,.csv,.tsv,.txt";
   inp.click();
 }
-async function handleOpenFile(file){
+async function handleOpenFile(file,driveMeta=null){
   const name=file.name.replace(/\.[^.]+$/,"");
+  /* File Drive yang sama sudah terbuka: pindah ke tabnya saja, jangan
+     membuat salinan kedua yang bisa saling menimpa saat disimpan. */
+  if(driveMeta&&driveMeta.fileId){
+    const existing=S.wbs.findIndex(x=>x.drive&&x.drive.fileId===driveMeta.fileId);
+    if(existing>=0){
+      S.activeWb=existing;renderAll();
+      toast("“"+file.name+"” sudah terbuka di Sheetly.");
+      return true;
+    }
+  }
+  const adoptWorkbook=w=>{
+    if(driveMeta)w.drive=driveMeta;
+    w.pristine=false;w.unsaved=false;captureSavedSnapshot(w);
+    /* Buku kerja kosong bawaan tidak perlu ikut terbuka di samping file
+       yang baru dibuka dari DriveHub. */
+    if(driveMeta&&S.wbs.length===1&&S.wbs[0].pristine&&!wbHasContent(S.wbs[0]))
+      S.wbs.splice(0,1);
+    S.wbs.push(w);S.activeWb=S.wbs.length-1;
+    renderAll();saveNow(true);
+  };
   if(/\.(csv|tsv|txt)$/i.test(file.name)){
     const text=await file.text();
-    if(S.importMode==="csv"){
+    if(S.importMode==="csv"&&!driveMeta){
       loadDelimitedIntoSheet(parseDelimited(text),file.name);
     }else{
       const w=newWorkbook(name);
       const rows=parseDelimited(text);
       rows.forEach((row,i)=>row.forEach((val,j)=>setCellRaw(w.sheets[0],i,j,val)));
       w.sheets[0].name="Sheet1";
-      w.pristine=false;w.unsaved=false;captureSavedSnapshot(w);
-      S.wbs.push(w);S.activeWb=S.wbs.length-1;
-      renderAll();saveNow(true);
+      adoptWorkbook(w);
       toast(file.name+" dibuka ("+rows.length+" baris)");
     }
-    return;
+    return true;
   }
   if(typeof XLSX==="undefined"){
     toast("Pustaka .xlsx belum termuat — periksa koneksi internet",4200);
-    return;
+    return false;
   }
   try{
     const buf=await file.arrayBuffer();
@@ -6835,12 +6878,234 @@ async function handleOpenFile(file){
       }
     }
     const w=newWorkbook(name,sheets);
-    w.dirty=false;w.unsaved=false;captureSavedSnapshot(w);
-    S.wbs.push(w);S.activeWb=S.wbs.length-1;
-    renderAll();saveNow(true);
+    w.dirty=false;
+    adoptWorkbook(w);
     toast(file.name+" dibuka — "+sheets.length+" lembar");
+    return true;
   }catch(e){
     toast("Berkas tidak bisa dibuka: "+(e.message||e),4200);
+    return false;
+  }
+}
+/* ================= Serah-terima file dari DriveHub =================
+   DriveHub (tombol "Buka di Sheetly") mengirim file Excel dua jalur:
+   1) IndexedDB "drivehub-handoff" / store "files", kunci = id pada
+      parameter ?drivehub=<id> (satu origin di GitHub Pages);
+   2) postMessage {type:"drivehub:handoff"} berulang sampai Sheetly
+      membalas {type:"drivehub:ready"}, lalu DriveHub mengirim
+      {type:"drivehub:file", arrayBuffer, ...}. Setelah file terbuka
+      Sheetly membalas {type:"drivehub:ack"} dan menghapus entri
+      IndexedDB-nya. driveFileId + acctEmail disimpan di buku kerja
+      (w.drive) supaya Ctrl+S menyimpan kembali ke file Drive yang sama;
+      token akun dibaca dari sesi DriveHub di origin yang sama dan
+      tidak pernah ditaruh di alamat URL. */
+const DRIVEHUB_ORIGIN="https://misteradotz.github.io";
+const driveHandoffsDone=new Set();
+const driveSavesInFlight=new Set();
+function driveHandoffDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error("IndexedDB tidak tersedia"));return}
+    const req=indexedDB.open("drivehub-handoff",1);
+    req.onupgradeneeded=()=>{
+      if(!req.result.objectStoreNames.contains("files"))
+        req.result.createObjectStore("files",{keyPath:"id"});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error("IndexedDB gagal dibuka"));
+  });
+}
+async function readDriveHandoff(id){
+  const db=await driveHandoffDB();
+  try{
+    return await new Promise((resolve,reject)=>{
+      const req=db.transaction("files","readonly").objectStore("files").get(id);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error);
+    });
+  }finally{db.close()}
+}
+async function deleteDriveHandoff(id){
+  try{
+    const db=await driveHandoffDB();
+    await new Promise(resolve=>{
+      const tx=db.transaction("files","readwrite");
+      tx.objectStore("files").delete(id);
+      tx.oncomplete=resolve;tx.onerror=resolve;
+    });
+    db.close();
+  }catch(e){}
+}
+async function openDriveHandoff(payload,replyTo,replyOrigin){
+  if(!payload||!payload.id||driveHandoffsDone.has(payload.id))return true;
+  driveHandoffsDone.add(payload.id);
+  const blob=payload.blob instanceof Blob?payload.blob
+    :new Blob([payload.arrayBuffer],{type:payload.mimeType||""});
+  const file=new File([blob],payload.name||"Buku Kerja.xlsx",
+    {type:payload.mimeType||blob.type||""});
+  const meta={fileId:payload.driveFileId||"",acctEmail:payload.acctEmail||"",
+    originalMimeType:payload.originalMimeType||"",fileName:payload.name||file.name,
+    handoffId:payload.id};
+  let ok=false;
+  try{ok=await handleOpenFile(file,meta)}catch(e){ok=false}
+  if(!ok){driveHandoffsDone.delete(payload.id);return false}
+  deleteDriveHandoff(payload.id);
+  if(replyTo){
+    try{replyTo.postMessage({type:"drivehub:ack",handoffId:payload.id},
+      replyOrigin||DRIVEHUB_ORIGIN)}catch(e){}
+  }
+  return true;
+}
+function initDriveHubHandoff(){
+  const id=new URLSearchParams(location.search).get("drivehub");
+  /* Refresh setelah file terbuka: buku kerjanya sudah kembali dari
+     simpan otomatis, tidak perlu mengambil serah-terima lagi. */
+  if(id&&S.wbs.some(w=>w.drive&&w.drive.handoffId===id))return;
+  addEventListener("message",async ev=>{
+    if(ev.origin!==DRIVEHUB_ORIGIN)return;
+    const d=ev.data;
+    if(!d||typeof d!=="object")return;
+    if(d.type==="drivehub:handoff"&&d.handoffId&&!driveHandoffsDone.has(d.handoffId)){
+      /* Minta DriveHub mengirim isi file-nya sekarang. */
+      try{ev.source&&ev.source.postMessage(
+        {type:"drivehub:ready",handoffId:d.handoffId},ev.origin)}catch(e){}
+      /* Jalur IndexedDB mungkin lebih dulu sampai; yang kalah diabaikan
+         lewat driveHandoffsDone. */
+      try{
+        const payload=await readDriveHandoff(d.handoffId);
+        if(payload)await openDriveHandoff(payload,ev.source,ev.origin);
+      }catch(e){}
+    }else if(d.type==="drivehub:file"&&d.handoffId){
+      await openDriveHandoff({id:d.handoffId,name:d.name,mimeType:d.mimeType,
+        originalMimeType:d.originalMimeType,driveFileId:d.driveFileId,
+        acctEmail:d.acctEmail,arrayBuffer:d.arrayBuffer},ev.source,ev.origin);
+    }
+  });
+  if(!id)return;
+  toast("Membuka file dari DriveHub…",6000);
+  (async()=>{
+    try{
+      const payload=await readDriveHandoff(id);
+      if(payload&&await openDriveHandoff(payload,window.opener,DRIVEHUB_ORIGIN))return;
+    }catch(e){}
+    /* Belum ada di IndexedDB: minta ke tab DriveHub (opener) berulang
+       sampai file datang; DriveHub juga memanggil duluan lewat
+       pesan "drivehub:handoff" di atas. */
+    let tries=0;
+    const timer=setInterval(()=>{
+      tries++;
+      if(driveHandoffsDone.has(id)){clearInterval(timer);return}
+      if(tries>45){
+        clearInterval(timer);
+        toast("File dari DriveHub belum sampai ke Sheetly. Kembali ke DriveHub lalu klik lagi “Buka di Sheetly”, atau unduh file-nya dan buka lewat File → Buka.",7000);
+        return;
+      }
+      try{
+        if(window.opener&&!window.opener.closed)
+          window.opener.postMessage({type:"drivehub:request",handoffId:id},DRIVEHUB_ORIGIN);
+      }catch(e){}
+      if(tries%4===0)readDriveHandoff(id).then(p=>{
+        if(p)openDriveHandoff(p,window.opener,DRIVEHUB_ORIGIN);
+      }).catch(()=>{});
+    },700);
+  })();
+}
+/* Token akun DriveHub di origin yang sama (localStorage, cadangan
+   IndexedDB "drivehub-session"). Dibaca ulang tiap simpan supaya token
+   hasil penyegaran otomatis DriveHub ikut terpakai. */
+async function driveHubToken(email){
+  const pick=raw=>{
+    try{
+      const data=JSON.parse(raw);
+      const a=(data.accounts||[]).find(x=>x&&x.email&&x.token&&
+        x.email.toLowerCase()===String(email||"").toLowerCase());
+      return a?a.token:"";
+    }catch(e){return ""}
+  };
+  try{
+    const token=pick(localStorage.getItem("drivehub.session.v1"));
+    if(token)return token;
+  }catch(e){}
+  try{
+    const raw=await new Promise(resolve=>{
+      if(!window.indexedDB){resolve(null);return}
+      const req=indexedDB.open("drivehub-session",1);
+      req.onupgradeneeded=()=>{
+        if(!req.result.objectStoreNames.contains("kv"))
+          req.result.createObjectStore("kv");
+      };
+      req.onsuccess=()=>{
+        const db=req.result;
+        try{
+          const get=db.transaction("kv","readonly").objectStore("kv").get("session");
+          get.onsuccess=()=>{db.close();resolve(get.result||null)};
+          get.onerror=()=>{db.close();resolve(null)};
+        }catch(e){db.close();resolve(null)}
+      };
+      req.onerror=()=>resolve(null);
+    });
+    return pick(raw);
+  }catch(e){return ""}
+}
+async function saveWorkbookToDrive(w){
+  if(!w||!w.drive||!w.drive.fileId)return false;
+  if(driveSavesInFlight.has(w.id)){toast("Sedang menyimpan ke Google Drive…");return false}
+  if(S.editing&&wb()===w)endEdit(true);
+  const isGoogleSheet=w.drive.originalMimeType==="application/vnd.google-apps.spreadsheet";
+  const isCsv=/\.(csv|tsv)$/i.test(w.drive.fileName||"")||
+    w.drive.originalMimeType==="text/csv";
+  const blob=isCsv?buildCsvBlob(w):buildXlsxBlob(w);
+  if(!blob){
+    toast("Pustaka .xlsx belum termuat — periksa koneksi internet",4600);
+    return false;
+  }
+  const token=await driveHubToken(w.drive.acctEmail);
+  if(!token){
+    toast("Sesi DriveHub untuk "+(w.drive.acctEmail||"akun ini")+" tidak ditemukan di browser ini. Buka DriveHub dan masuk lagi, lalu tekan Ctrl+S di sini. File → Simpan Sebagai tetap bisa mengunduh salinan .xlsx.",7000);
+    return false;
+  }
+  const base=w.name.replace(/[\\/:*?"<>|]/g,"").trim()||"Buku Kerja";
+  const targetMime=isGoogleSheet?"application/vnd.google-apps.spreadsheet"
+    :isCsv?"text/csv"
+    :"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const targetName=base+(isGoogleSheet?"":isCsv?".csv":".xlsx");
+  const boundary="sheetly-"+uid()+uid();
+  const body=new Blob([
+    "--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
+      JSON.stringify({name:targetName,mimeType:targetMime})+"\r\n"+
+    "--"+boundary+"\r\nContent-Type: "+blob.type+"\r\n\r\n",
+    blob,
+    "\r\n--"+boundary+"--\r\n"
+  ],{type:"multipart/related; boundary="+boundary});
+  driveSavesInFlight.add(w.id);
+  toast("Menyimpan ke Google Drive…",6000);
+  try{
+    const res=await fetch("https://www.googleapis.com/upload/drive/v3/files/"+
+      encodeURIComponent(w.drive.fileId)+
+      "?uploadType=multipart&fields=id,name,mimeType,modifiedTime",{
+      method:"PATCH",
+      headers:{Authorization:"Bearer "+token,
+        "Content-Type":"multipart/related; boundary="+boundary},
+      body
+    });
+    if(!res.ok){
+      let detail="";
+      try{const j=await res.json();detail=(j.error&&j.error.message)||""}catch(e){}
+      if(res.status===401)
+        throw new Error("Sesi Google "+(w.drive.acctEmail||"")+" kedaluwarsa. Buka DriveHub sebentar supaya sambungannya diperbarui, lalu tekan Ctrl+S lagi di Sheetly.");
+      throw new Error("Google Drive menolak simpanan ("+res.status+")"+(detail?": "+detail:"")+". Perubahan masih aman di Sheetly; coba Ctrl+S lagi atau unduh salinan lewat File → Simpan Sebagai.");
+    }
+    w.dirty=false;w.unsaved=false;w.driveSavedAt=Date.now();
+    w.drive.fileName=targetName;
+    captureSavedSnapshot(w);
+    addVersion("Disimpan ke Google Drive",true,w);
+    updateSaveStatus();renderWbTabs();saveNow(true);
+    toast("Tersimpan ke Google Drive: "+targetName);
+    return true;
+  }catch(e){
+    toast(e.message||"Gagal menyimpan ke Google Drive.",7000);
+    return false;
+  }finally{
+    driveSavesInFlight.delete(w.id);
   }
 }
 function buildTemplate(kind){
@@ -7558,7 +7823,7 @@ function renderFileSide(){
   side.querySelector("#fileBack").onclick=closeFile;
   side.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{
     const sec=b.dataset.sec;
-    if(sec==="save"){saveWorkbook("xlsx");closeFile();return}
+    if(sec==="save"){saveWorkbookSmart();closeFile();return}
     if(sec==="close"){closeFile();closeWorkbook(S.activeWb);return}
     S.fileSection=sec;renderFileSide();renderFileMain();
   });
@@ -7634,6 +7899,7 @@ function renderFileMain(){
         <tr><td>Sel terisi / formula</td><td>${cells} / ${formulas}</td></tr>
         <tr><td>Dibuat</td><td>${new Date(w.created).toLocaleString("id-ID")}</td></tr>
         <tr><td>Terakhir diubah</td><td>${new Date(w.modified).toLocaleString("id-ID")}</td></tr>
+        ${w.drive&&w.drive.fileId?`<tr><td>Sumber</td><td>Google Drive${w.drive.acctEmail?" — "+esc(w.drive.acctEmail):""} (Ctrl+S menyimpan kembali ke file ini)</td></tr>`:""}
         <tr><td>Simpan otomatis</td><td>${S.autosave?"Aktif — tersimpan lokal di perangkat ini":"Nonaktif"}</td></tr>
         <tr><td>Perlindungan</td><td>${w.protected?"Struktur buku kerja terkunci":"Tidak terkunci"}</td></tr>
       </table>
@@ -8214,7 +8480,7 @@ function initKeyboard(){
     if(ctrl){
       const k=e.key.toLowerCase();
       const actions={
-        s:()=>saveWorkbook("xlsx"),
+        s:()=>saveWorkbookSmart(),
         o:()=>openFilePicker(),
         n:()=>newWorkbookUI(),
         p:()=>printSheet(),
@@ -8349,7 +8615,7 @@ function initChrome(){
   $("#tbHelp").innerHTML=icon("help");
   $("#btnExplore").innerHTML=icon("spark")+'<span class="lbl">Jelajahi</span>';
   $("#btnHistory").innerHTML=icon("history")+'<span class="lbl">Riwayat</span>';
-  $("#tbSave").onclick=()=>saveWorkbook("xlsx");
+  $("#tbSave").onclick=()=>saveWorkbookSmart();
   $("#tbUndo").onclick=()=>doUndo();
   $("#tbRedo").onclick=()=>doRedo();
   $("#tbPrint").onclick=()=>printSheet();
@@ -8504,6 +8770,7 @@ window.__sheetlySelfTest=function(){
   initEditorEvents();
   initKeyboard();
   renderAll();
+  initDriveHubHandoff();
   $("#gridScroll").focus({preventScroll:true});
 })();
 </script>
